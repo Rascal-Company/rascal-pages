@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "check:design": "rascal-design-check --src app --src src --exclude app/components/ui --exclude app/components/blocks --exclude app/components/renderer --exclude app/components/site --exclude app/components/overlay --exclude app/components/analytics --exclude app/sites --exclude app/home",
     "test": "vitest",
     "test:ui": "vitest --ui",
     "test:run": "vitest run"
