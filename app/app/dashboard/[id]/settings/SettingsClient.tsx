@@ -264,8 +264,8 @@ function DomainSection({
             <span
               className={`rounded-full px-2 py-0.5 text-xs font-medium ${
                 domainVerified
-                  ? "bg-green-100 text-green-800"
-                  : "bg-yellow-100 text-yellow-800"
+                  ? "bg-success-subtle text-success-strong"
+                  : "bg-warning-subtle text-warning-strong"
               }`}
             >
               {domainVerified ? "Aktiivinen" : "Odottaa DNS:ää"}
@@ -508,8 +508,8 @@ function ApiKeysSection({
       description="Org-tasoinen avain, jolla voi julkaista blogipostauksia /api/posts-rajapintaan omasta automaatiosta. Avain toimii kaikille organisaation sivustoille; anna site_id pyynnössä."
     >
       {freshKey && (
-        <div className="mb-4 rounded-md border border-green-300 bg-green-50 p-4">
-          <p className="text-sm font-medium text-green-900">
+        <div className="mb-4 rounded-md border border-success/30 bg-success-subtle p-4">
+          <p className="text-sm font-medium text-success-strong">
             Uusi avain (näytetään vain kerran):
           </p>
           <code className="mt-2 block break-all rounded bg-card p-2 text-xs text-brand-dark">

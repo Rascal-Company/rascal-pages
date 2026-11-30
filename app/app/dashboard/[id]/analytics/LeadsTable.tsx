@@ -134,7 +134,7 @@ export default function LeadsTable({ leads }: LeadsTableProps) {
                   </td>
                   <td className="whitespace-nowrap px-6 py-4 text-sm">
                     {lead.marketing_consent ? (
-                      <span className="inline-flex rounded-full bg-green-100 px-2 py-1 text-xs font-semibold text-green-800">
+                      <span className="inline-flex rounded-full bg-success-subtle px-2 py-1 text-xs font-semibold text-success-strong">
                         Kyllä
                       </span>
                     ) : (

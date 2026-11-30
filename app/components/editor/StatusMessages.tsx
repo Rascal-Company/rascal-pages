@@ -18,8 +18,8 @@ export default function StatusMessages({
       )}
 
       {success && (
-        <div className="mb-4 rounded-md bg-green-50 p-4">
-          <p className="text-sm text-green-800">Muutokset tallennettu!</p>
+        <div className="mb-4 rounded-md bg-success-subtle p-4">
+          <p className="text-sm text-success-strong">Muutokset tallennettu!</p>
         </div>
       )}
     </>

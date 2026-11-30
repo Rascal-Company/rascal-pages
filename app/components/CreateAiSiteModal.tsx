@@ -74,7 +74,7 @@ export default function CreateAiSiteModal({
               <button
                 onClick={() => setMode("choose")}
                 disabled={isPending}
-                className="text-gray-400 hover:text-gray-600 disabled:opacity-50"
+                className="text-muted-foreground hover:text-foreground disabled:opacity-50"
                 aria-label="Takaisin"
               >
                 <svg
@@ -101,7 +101,7 @@ export default function CreateAiSiteModal({
           <button
             onClick={handleClose}
             disabled={isPending}
-            className="text-gray-400 hover:text-gray-600 disabled:opacity-50"
+            className="text-muted-foreground hover:text-foreground disabled:opacity-50"
             aria-label="Sulje"
           >
             <svg
@@ -128,7 +128,7 @@ export default function CreateAiSiteModal({
             <button
               type="button"
               onClick={() => setMode("landing")}
-              className="w-full rounded-lg border border-gray-200 p-4 text-left transition-colors hover:border-brand-accent hover:bg-brand-accent/5"
+              className="w-full rounded-lg border border-border p-4 text-left transition-colors hover:border-brand-accent hover:bg-brand-accent/5"
             >
               <div className="flex items-center gap-2">
                 <span className="text-lg">📄</span>
@@ -144,7 +144,7 @@ export default function CreateAiSiteModal({
             <button
               type="button"
               onClick={() => setMode("portfolio")}
-              className="w-full rounded-lg border border-gray-200 p-4 text-left transition-colors hover:border-brand-accent hover:bg-brand-accent/5"
+              className="w-full rounded-lg border border-border p-4 text-left transition-colors hover:border-brand-accent hover:bg-brand-accent/5"
             >
               <div className="flex items-center gap-2">
                 <span className="text-lg">🎙️</span>
@@ -166,10 +166,10 @@ export default function CreateAiSiteModal({
 
         {mode === "landing" && (
           <>
-            <div className="mb-6 rounded-lg bg-blue-50 border border-blue-200 p-4">
+            <div className="mb-6 rounded-lg bg-info-subtle border border-info/30 p-4">
               <div className="flex gap-3">
                 <svg
-                  className="h-5 w-5 text-blue-600 flex-shrink-0 mt-0.5"
+                  className="h-5 w-5 text-info-strong flex-shrink-0 mt-0.5"
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"
@@ -182,10 +182,10 @@ export default function CreateAiSiteModal({
                   />
                 </svg>
                 <div>
-                  <p className="text-sm font-medium text-blue-900">
+                  <p className="text-sm font-medium text-info-strong">
                     Beta-vaiheessa
                   </p>
-                  <p className="text-sm text-blue-800 mt-1">
+                  <p className="text-sm text-info-strong mt-1">
                     Anna tiedot ja AI luo sinulle valmiin landing page -sivun.
                     Tämä ominaisuus on vielä kehitteillä ja saattaa sisältää
                     virheitä.
@@ -210,7 +210,7 @@ export default function CreateAiSiteModal({
                     setFormData({ ...formData, title: e.target.value })
                   }
                   disabled={isPending}
-                  className="w-full rounded-md border border-gray-300 px-4 py-2 text-brand-dark focus:border-brand-accent focus:outline-none focus:ring-2 focus:ring-brand-accent disabled:opacity-50"
+                  className="w-full rounded-md border border-border px-4 py-2 text-brand-dark focus:border-brand-accent focus:outline-none focus:ring-2 focus:ring-brand-accent disabled:opacity-50"
                   placeholder="Esim. Ilmainen E-kirja markkinoinnista"
                   required
                 />
@@ -231,7 +231,7 @@ export default function CreateAiSiteModal({
                   }
                   disabled={isPending}
                   rows={4}
-                  className="w-full rounded-md border border-gray-300 px-4 py-2 text-brand-dark focus:border-brand-accent focus:outline-none focus:ring-2 focus:ring-brand-accent disabled:opacity-50"
+                  className="w-full rounded-md border border-border px-4 py-2 text-brand-dark focus:border-brand-accent focus:outline-none focus:ring-2 focus:ring-brand-accent disabled:opacity-50"
                   placeholder="Kerro mistä sivusi käsittelee ja mitä haluat tarjota kävijöille..."
                   required
                 />
@@ -252,7 +252,7 @@ export default function CreateAiSiteModal({
                     setFormData({ ...formData, link: e.target.value })
                   }
                   disabled={isPending}
-                  className="w-full rounded-md border border-gray-300 px-4 py-2 text-brand-dark focus:border-brand-accent focus:outline-none focus:ring-2 focus:ring-brand-accent disabled:opacity-50"
+                  className="w-full rounded-md border border-border px-4 py-2 text-brand-dark focus:border-brand-accent focus:outline-none focus:ring-2 focus:ring-brand-accent disabled:opacity-50"
                   placeholder="https://esimerkki.fi/lataa-ekirja"
                   required
                 />

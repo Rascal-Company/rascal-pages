@@ -16,7 +16,7 @@ const PANEL_TABS: { value: PanelTab; label: string; icon: LucideIcon }[] = [
 ];
 
 const itemClass =
-  "flex w-14 flex-col items-center gap-1 rounded-lg py-2 text-[10px] font-medium leading-none transition-colors [&_svg]:size-5";
+  "flex w-14 flex-col items-center gap-1 rounded-lg py-2 text-caption font-medium leading-none transition-colors [&_svg]:size-5";
 
 /**
  * Editorin vasen palkki (Webflow/Squarespace-tyyliin). Ylhäällä sivun

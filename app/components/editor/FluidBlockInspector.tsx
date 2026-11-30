@@ -23,8 +23,8 @@ const TEXT_VARIANTS: { value: TextVariant; label: string; preview: string }[] = 
   { value: "h2", label: "Otsikko 2", preview: "text-sm font-semibold" },
   { value: "h3", label: "Otsikko 3", preview: "text-xs font-semibold" },
   { value: "body", label: "Leipäteksti", preview: "text-xs" },
-  { value: "small", label: "Pieni", preview: "text-[11px] text-muted-foreground" },
-  { value: "eyebrow", label: "Yläotsikko", preview: "text-[10px] font-semibold uppercase tracking-widest" },
+  { value: "small", label: "Pieni", preview: "text-caption text-muted-foreground" },
+  { value: "eyebrow", label: "Yläotsikko", preview: "text-caption font-semibold uppercase tracking-widest" },
 ];
 
 const ALIGN_OPTIONS: { value: FluidAlign; label: React.ReactNode; title: string }[] = [
@@ -85,7 +85,7 @@ function RectFields({
       <div className="grid grid-cols-4 gap-1.5">
         {RECT_FIELDS.map(({ key, label, min }) => (
           <label key={key} className="space-y-1">
-            <span className="block text-[11px] text-muted-foreground">{label}</span>
+            <span className="block text-caption text-muted-foreground">{label}</span>
             <Input
               type="number"
               inputMode="numeric"

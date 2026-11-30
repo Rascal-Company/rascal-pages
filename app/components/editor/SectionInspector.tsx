@@ -73,7 +73,7 @@ export default function SectionInspector({
             <ChevronLeft className="size-4" aria-hidden />
           </button>
           <div className="min-w-0 flex-1">
-            <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+            <p className="text-caption font-medium uppercase tracking-wide text-muted-foreground">
               {sectionDisplayName(section)} · lohko
             </p>
             <h2 className="truncate text-sm font-semibold">
@@ -124,7 +124,7 @@ export default function SectionInspector({
     >
       <div className="flex items-center gap-2 border-b border-border px-4 py-3">
         <div className="min-w-0 flex-1">
-          <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+          <p className="text-caption font-medium uppercase tracking-wide text-muted-foreground">
             Osio
           </p>
           <h2 className="truncate text-sm font-semibold">{sectionDisplayName(section)}</h2>

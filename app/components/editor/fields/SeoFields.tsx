@@ -48,7 +48,7 @@ export default function SeoFields({
         <p
           className={`mt-1 text-xs ${
             titleLength > TITLE_RECOMMENDED_MAX
-              ? "text-amber-600"
+              ? "text-warning-strong"
               : "text-muted-foreground"
           }`}
         >
@@ -74,7 +74,7 @@ export default function SeoFields({
         <p
           className={`mt-1 text-xs ${
             descriptionLength > DESCRIPTION_RECOMMENDED_MAX
-              ? "text-amber-600"
+              ? "text-warning-strong"
               : "text-muted-foreground"
           }`}
         >
