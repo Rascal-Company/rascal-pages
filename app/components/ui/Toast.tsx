@@ -25,17 +25,17 @@ export default function Toast({ toast, onClose }: ToastProps) {
   }, [toast.id, onClose]);
 
   const bgColors = {
-    success: "bg-green-50 border-green-200 text-green-800",
-    error: "bg-red-50 border-red-200 text-red-800",
-    info: "bg-blue-50 border-blue-200 text-blue-800",
-    warning: "bg-yellow-50 border-yellow-200 text-yellow-800",
+    success: "bg-success-subtle border-success/30 text-success-strong",
+    error: "bg-destructive-subtle border-destructive/30 text-destructive-strong",
+    info: "bg-info-subtle border-info/30 text-info-strong",
+    warning: "bg-warning-subtle border-warning/30 text-warning-strong",
   };
 
   const iconColors = {
-    success: "text-green-400",
-    error: "text-red-400",
-    info: "text-blue-400",
-    warning: "text-yellow-400",
+    success: "text-success",
+    error: "text-destructive",
+    info: "text-info",
+    warning: "text-warning",
   };
 
   return (

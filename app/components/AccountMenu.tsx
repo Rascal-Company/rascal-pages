@@ -165,7 +165,7 @@ export function AccountMenu() {
                   aria-current={isCurrent ? "true" : undefined}
                   className="flex w-full items-center gap-3 px-4 py-2 text-left transition-colors hover:bg-accent disabled:cursor-wait"
                 >
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-muted text-[11px] font-semibold text-muted-foreground">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-muted text-caption font-semibold text-muted-foreground">
                     {brand.logoUrl ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={brand.logoUrl} alt="" className="h-full w-full object-contain p-1" />
@@ -211,7 +211,7 @@ export function AccountMenu() {
                   aria-current={isCurrent ? "page" : undefined}
                   className="flex items-center gap-3 px-4 py-2 transition-colors hover:bg-accent"
                 >
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-muted text-[11px] font-semibold text-muted-foreground">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-muted text-caption font-semibold text-muted-foreground">
                     {product.glyph}
                   </span>
                   <span

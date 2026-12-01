@@ -25,7 +25,7 @@ export function NoAccessPage({
           <span
             className={
               trialExpired
-                ? "mx-auto mb-6 flex size-16 items-center justify-center rounded-full bg-amber-500/12 text-amber-600"
+                ? "mx-auto mb-6 flex size-16 items-center justify-center rounded-full bg-warning/12 text-warning-strong"
                 : "mx-auto mb-6 flex size-16 items-center justify-center rounded-full bg-destructive/10 text-destructive"
             }
           >

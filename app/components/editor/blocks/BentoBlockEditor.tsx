@@ -61,7 +61,7 @@ function BentoPreview({ item }: { item: BentoItem }) {
           <span className="text-xl font-bold text-foreground">
             {item.value || "100+"}
           </span>
-          <span className="text-[10px] text-muted-foreground">
+          <span className="text-caption text-muted-foreground">
             {item.label || "Kuvaus"}
           </span>
         </span>
@@ -73,7 +73,7 @@ function BentoPreview({ item }: { item: BentoItem }) {
             {item.text || "Kortin otsikko"}
           </span>
           {item.body && (
-            <span className="mt-0.5 line-clamp-2 text-[10px] text-muted-foreground">
+            <span className="mt-0.5 line-clamp-2 text-caption text-muted-foreground">
               {item.body}
             </span>
           )}

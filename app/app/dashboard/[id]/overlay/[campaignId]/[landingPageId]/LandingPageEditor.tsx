@@ -960,7 +960,7 @@ export default function LandingPageEditor({
         </span>
         <Button size="sm" variant="outline" onClick={handleSave} disabled={busy || generating || !dirty}>
           Tallenna
-          <kbd className="ml-1 hidden rounded bg-muted px-1 font-sans text-[10px] font-medium lg:inline">
+          <kbd className="ml-1 hidden rounded bg-muted px-1 font-sans text-caption font-medium lg:inline">
             ⌘S
           </kbd>
         </Button>

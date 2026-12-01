@@ -139,9 +139,9 @@ export default async function AnalyticsView({ siteId }: { siteId: string }) {
                         <span
                           className={`inline-flex rounded-full px-2 py-1 text-xs font-semibold ${
                             event.event_type === "page_view"
-                              ? "bg-blue-100 text-blue-800"
+                              ? "bg-info-subtle text-info-strong"
                               : event.event_type === "cta_click"
-                                ? "bg-green-100 text-green-800"
+                                ? "bg-success-subtle text-success-strong"
                                 : "bg-muted text-muted-foreground"
                           }`}
                         >

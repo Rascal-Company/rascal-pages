@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "check:design": "rascal-design-check --src app --src src --exclude app/components/ui --exclude app/components/blocks --exclude app/components/renderer --exclude app/components/site --exclude app/components/overlay --exclude app/components/analytics --exclude app/sites --exclude app/home",
     "test": "vitest",
     "test:ui": "vitest --ui",
     "test:run": "vitest run"
@@ -23,7 +24,7 @@
     "@radix-ui/react-slot": "^1.2.5",
     "@radix-ui/react-switch": "^1.3.0",
     "@rascal/auth": "https://github.com/Rascal-Company/rascal-auth/archive/refs/tags/v0.6.0.tar.gz",
-    "@rascal/theme": "https://github.com/Rascal-Company/rascal-design/archive/refs/tags/v0.2.0.tar.gz",
+    "@rascal/theme": "https://github.com/Rascal-Company/rascal-design/archive/refs/tags/v0.3.1.tar.gz",
     "@supabase/ssr": "^0.8.0",
     "@supabase/supabase-js": "^2.90.1",
     "@tanstack/react-query": "^5.90.20",

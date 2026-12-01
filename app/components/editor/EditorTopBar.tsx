@@ -167,7 +167,7 @@ export default function EditorTopBar({
         <DropdownMenu>
           <DropdownMenuTrigger className="ml-1 inline-flex min-w-0 items-center gap-1.5 rounded-md px-2 py-1.5 text-left hover:bg-muted">
             <span className="min-w-0">
-              <span className="block truncate text-[11px] leading-tight text-muted-foreground">
+              <span className="block truncate text-caption leading-tight text-muted-foreground">
                 {siteLabel}
               </span>
               <span className="block truncate text-sm font-semibold leading-tight">{pageTitle}</span>

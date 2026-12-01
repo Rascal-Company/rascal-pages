@@ -1,20 +1,3 @@
-import * as React from "react";
-
-import { cn } from "@/src/lib/utils";
-
-const Label = React.forwardRef<
-  HTMLLabelElement,
-  React.ComponentProps<"label">
->(({ className, ...props }, ref) => (
-  <label
-    ref={ref}
-    className={cn(
-      "text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70",
-      className,
-    )}
-    {...props}
-  />
-));
-Label.displayName = "Label";
-
-export { Label };
+// Tyylikirjasto: komponentti tulee @rascal/theme-paketista (rascal-design).
+// Muutokset tehdään siellä, ei tähän tiedostoon.
+export { Label } from "@rascal/theme/ui";

@@ -153,56 +153,56 @@ export default function DebugPage() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-gray-50 p-8">
+    <div className="min-h-screen bg-muted p-8">
       <div className="mx-auto max-w-4xl">
-        <h1 className="text-3xl font-bold text-gray-900 mb-8">
+        <h1 className="text-3xl font-bold text-foreground mb-8">
           Debug: Käyttäjätiedot
         </h1>
 
         {loading ? (
           <div className="flex items-center gap-4">
-            <div className="h-8 w-8 animate-spin rounded-full border-4 border-gray-300 border-t-blue-600"></div>
-            <p className="text-gray-600">Ladataan...</p>
+            <div className="h-8 w-8 animate-spin rounded-full border-4 border-border border-t-info"></div>
+            <p className="text-muted-foreground">Ladataan...</p>
           </div>
         ) : (
           <div className="space-y-6">
             {/* Session Info */}
-            <div className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
-              <h2 className="text-xl font-semibold text-gray-900 mb-4">
+            <div className="rounded-lg border border-border bg-white p-6 shadow-sm">
+              <h2 className="text-xl font-semibold text-foreground mb-4">
                 Session-tiedot
               </h2>
               <div className="space-y-2">
                 <div className="flex items-center gap-4">
-                  <span className="text-sm font-medium text-gray-500 w-40">
+                  <span className="text-sm font-medium text-muted-foreground w-40">
                     Session olemassa:
                   </span>
                   <span
                     className={`text-sm font-semibold ${
-                      userInfo.sessionExists ? 'text-green-700' : 'text-red-700'
+                      userInfo.sessionExists ? 'text-success-strong' : 'text-destructive-strong'
                     }`}
                   >
                     {userInfo.sessionExists ? '✓ Kyllä' : '✗ Ei'}
                   </span>
                 </div>
                 <div className="flex items-center gap-4">
-                  <span className="text-sm font-medium text-gray-500 w-40">
+                  <span className="text-sm font-medium text-muted-foreground w-40">
                     Access Token:
                   </span>
                   <span
                     className={`text-sm font-semibold ${
-                      userInfo.hasAccessToken ? 'text-green-700' : 'text-red-700'
+                      userInfo.hasAccessToken ? 'text-success-strong' : 'text-destructive-strong'
                     }`}
                   >
                     {userInfo.hasAccessToken ? '✓ Kyllä' : '✗ Ei'}
                   </span>
                 </div>
                 <div className="flex items-center gap-4">
-                  <span className="text-sm font-medium text-gray-500 w-40">
+                  <span className="text-sm font-medium text-muted-foreground w-40">
                     Refresh Token:
                   </span>
                   <span
                     className={`text-sm font-semibold ${
-                      userInfo.hasRefreshToken ? 'text-green-700' : 'text-red-700'
+                      userInfo.hasRefreshToken ? 'text-success-strong' : 'text-destructive-strong'
                     }`}
                   >
                     {userInfo.hasRefreshToken ? '✓ Kyllä' : '✗ Ei'}
@@ -212,24 +212,24 @@ export default function DebugPage() {
             </div>
 
             {/* Auth User Info */}
-            <div className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
-              <h2 className="text-xl font-semibold text-gray-900 mb-4">
+            <div className="rounded-lg border border-border bg-white p-6 shadow-sm">
+              <h2 className="text-xl font-semibold text-foreground mb-4">
                 Supabase Auth (auth.users)
               </h2>
               <div className="space-y-2">
                 <div className="flex items-center gap-4">
-                  <span className="text-sm font-medium text-gray-500 w-32">
+                  <span className="text-sm font-medium text-muted-foreground w-32">
                     User ID:
                   </span>
-                  <code className="flex-1 rounded bg-gray-100 px-3 py-2 text-sm text-gray-900 font-mono">
+                  <code className="flex-1 rounded bg-muted px-3 py-2 text-sm text-foreground font-mono">
                     {userInfo.authUserId || 'Ei saatavilla'}
                   </code>
                 </div>
                 <div className="flex items-center gap-4">
-                  <span className="text-sm font-medium text-gray-500 w-32">
+                  <span className="text-sm font-medium text-muted-foreground w-32">
                     Email:
                   </span>
-                  <code className="flex-1 rounded bg-gray-100 px-3 py-2 text-sm text-gray-900 font-mono">
+                  <code className="flex-1 rounded bg-muted px-3 py-2 text-sm text-foreground font-mono">
                     {userInfo.email || 'Ei saatavilla'}
                   </code>
                 </div>
@@ -237,37 +237,37 @@ export default function DebugPage() {
             </div>
 
             {/* Org Members Info */}
-            <div className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
-              <h2 className="text-xl font-semibold text-gray-900 mb-4">
+            <div className="rounded-lg border border-border bg-white p-6 shadow-sm">
+              <h2 className="text-xl font-semibold text-foreground mb-4">
                 Org Members (public.org_members)
               </h2>
               <div className="space-y-2">
                 <div className="flex items-center gap-4">
-                  <span className="text-sm font-medium text-gray-500 w-32">
+                  <span className="text-sm font-medium text-muted-foreground w-32">
                     Org ID:
                   </span>
-                  <code className="flex-1 rounded bg-gray-100 px-3 py-2 text-sm text-gray-900 font-mono">
+                  <code className="flex-1 rounded bg-muted px-3 py-2 text-sm text-foreground font-mono">
                     {userInfo.orgId || 'Ei löydy'}
                   </code>
                 </div>
                 <div className="flex items-center gap-4">
-                  <span className="text-sm font-medium text-gray-500 w-32">
+                  <span className="text-sm font-medium text-muted-foreground w-32">
                     Rooli:
                   </span>
-                  <code className="flex-1 rounded bg-gray-100 px-3 py-2 text-sm text-gray-900 font-mono">
+                  <code className="flex-1 rounded bg-muted px-3 py-2 text-sm text-foreground font-mono">
                     {userInfo.orgRole || 'Ei löydy'}
                   </code>
                 </div>
                 {userInfo.orgId && (
-                  <div className="mt-4 rounded-md bg-green-50 p-4">
-                    <p className="text-sm text-green-800">
+                  <div className="mt-4 rounded-md bg-success-subtle p-4">
+                    <p className="text-sm text-success-strong">
                       ✓ Käyttäjä löytyy org_members-taulusta
                     </p>
                   </div>
                 )}
                 {!userInfo.orgId && userInfo.authUserId && (
-                  <div className="mt-4 rounded-md bg-yellow-50 p-4">
-                    <p className="text-sm text-yellow-800">
+                  <div className="mt-4 rounded-md bg-warning-subtle p-4">
+                    <p className="text-sm text-warning-strong">
                       ⚠ Käyttäjä on Auth:ssa, mutta ei org_members-taulussa
                     </p>
                   </div>
@@ -276,29 +276,29 @@ export default function DebugPage() {
             </div>
 
             {/* Users Table Info */}
-            <div className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
-              <h2 className="text-xl font-semibold text-gray-900 mb-4">
+            <div className="rounded-lg border border-border bg-white p-6 shadow-sm">
+              <h2 className="text-xl font-semibold text-foreground mb-4">
                 Public Users Table (public.users)
               </h2>
               <div className="space-y-2">
                 <div className="flex items-center gap-4">
-                  <span className="text-sm font-medium text-gray-500 w-32">
+                  <span className="text-sm font-medium text-muted-foreground w-32">
                     User ID (org_id):
                   </span>
-                  <code className="flex-1 rounded bg-gray-100 px-3 py-2 text-sm text-gray-900 font-mono">
+                  <code className="flex-1 rounded bg-muted px-3 py-2 text-sm text-foreground font-mono">
                     {userInfo.usersTableId || 'Ei löydy'}
                   </code>
                 </div>
                 {userInfo.usersTableId && (
-                  <div className="mt-4 rounded-md bg-green-50 p-4">
-                    <p className="text-sm text-green-800">
+                  <div className="mt-4 rounded-md bg-success-subtle p-4">
+                    <p className="text-sm text-success-strong">
                       ✓ Organisaatio löytyy users-taulusta
                     </p>
                   </div>
                 )}
                 {!userInfo.usersTableId && userInfo.orgId && (
-                  <div className="mt-4 rounded-md bg-yellow-50 p-4">
-                    <p className="text-sm text-yellow-800">
+                  <div className="mt-4 rounded-md bg-warning-subtle p-4">
+                    <p className="text-sm text-warning-strong">
                       ⚠ Org ID löytyy, mutta organisaatiota ei löydy users-taulusta
                     </p>
                   </div>
@@ -308,30 +308,30 @@ export default function DebugPage() {
 
             {/* Error Display */}
             {userInfo.error && (
-              <div className="rounded-lg border border-red-200 bg-red-50 p-6">
-                <h3 className="text-lg font-semibold text-red-900 mb-2">
+              <div className="rounded-lg border border-destructive/30 bg-destructive-subtle p-6">
+                <h3 className="text-lg font-semibold text-destructive-strong mb-2">
                   Virhe
                 </h3>
-                <p className="text-sm text-red-800">{userInfo.error}</p>
+                <p className="text-sm text-destructive-strong">{userInfo.error}</p>
               </div>
             )}
 
             {/* Comparison */}
             {userInfo.authUserId && userInfo.usersTableId && (
-              <div className="rounded-lg border border-blue-200 bg-blue-50 p-6">
-                <h3 className="text-lg font-semibold text-blue-900 mb-2">
+              <div className="rounded-lg border border-info/30 bg-info-subtle p-6">
+                <h3 className="text-lg font-semibold text-info-strong mb-2">
                   Vertailu
                 </h3>
                 <div className="space-y-2">
                   <div className="flex items-center gap-4">
-                    <span className="text-sm font-medium text-blue-700 w-32">
+                    <span className="text-sm font-medium text-info-strong w-32">
                       ID:t täsmäävät:
                     </span>
                     <span
                       className={`text-sm font-semibold ${
                         userInfo.authUserId === userInfo.usersTableId
-                          ? 'text-green-700'
-                          : 'text-red-700'
+                          ? 'text-success-strong'
+                          : 'text-destructive-strong'
                       }`}
                     >
                       {userInfo.authUserId === userInfo.usersTableId
@@ -340,7 +340,7 @@ export default function DebugPage() {
                     </span>
                   </div>
                   {userInfo.authUserId !== userInfo.usersTableId && (
-                    <div className="mt-2 text-sm text-red-800">
+                    <div className="mt-2 text-sm text-destructive-strong">
                       <p>Auth ID: {userInfo.authUserId}</p>
                       <p>Users ID: {userInfo.usersTableId}</p>
                     </div>
@@ -353,13 +353,13 @@ export default function DebugPage() {
             <div className="flex gap-4">
               <button
                 onClick={() => window.location.reload()}
-                className="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+                className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary-hover"
               >
                 Päivitä
               </button>
               <a
                 href="/app/dashboard"
-                className="rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+                className="rounded-md border border-border bg-white px-4 py-2 text-sm font-medium text-foreground hover:bg-muted"
               >
                 Takaisin Dashboardiin
               </a>

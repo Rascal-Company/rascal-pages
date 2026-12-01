@@ -33,14 +33,11 @@
   --color-text-muted-dark: #4a5568;
   --color-text-sidebar: #cbd5e1;
 
-  /* Fonts */
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  /* Fontit (--font-sans, --font-mono) ja body-pohja (bg-background,
+     text-foreground) tulevat @rascal/theme/theme.css:stä. */
 }
 
 body {
-  background: var(--color-brand-light);
-  color: var(--color-text-body);
   font-family: var(--font-sans), Arial, Helvetica, sans-serif;
 }
 

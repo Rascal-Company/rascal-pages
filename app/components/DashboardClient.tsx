@@ -336,7 +336,7 @@ export default function DashboardClient({
                 sections.map((section) => (
                   <div key={section.kind}>
                     {group === "all" && sections.length > 1 && (
-                      <h3 className="border-b border-border bg-muted/20 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                      <h3 className="border-b border-border bg-muted/20 px-4 py-1.5 text-caption font-semibold uppercase tracking-wide text-muted-foreground">
                         {GROUP_LABELS[section.kind]} · {section.sites.length}
                       </h3>
                     )}

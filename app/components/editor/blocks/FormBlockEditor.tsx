@@ -381,9 +381,9 @@ export default function FormBlockEditor({
 
       {/* CRM export */}
       {crmEnabled && (
-        <div className="pt-4 border-t border-gray-200 space-y-3">
+        <div className="pt-4 border-t border-border space-y-3">
           <div className="flex items-center justify-between">
-            <label className="text-sm font-medium text-gray-700">
+            <label className="text-sm font-medium text-foreground">
               Vie kontaktit CRM:ään
             </label>
             <button
@@ -393,8 +393,8 @@ export default function FormBlockEditor({
               onClick={() =>
                 onUpdate({ ...content, exportToCrm: !content.exportToCrm })
               }
-              className={`relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 ${
-                content.exportToCrm ? "bg-blue-600" : "bg-gray-200"
+              className={`relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 ${
+                content.exportToCrm ? "bg-primary" : "bg-border"
               }`}
             >
               <span
@@ -407,7 +407,7 @@ export default function FormBlockEditor({
 
           {content.exportToCrm && (
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label className="block text-sm font-medium text-foreground mb-2">
                 CRM-tagi
               </label>
               <input
@@ -417,7 +417,7 @@ export default function FormBlockEditor({
                   onUpdate({ ...content, crmTag: e.target.value })
                 }
                 placeholder="Esim. Lander X"
-                className="w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 focus:border-brand-accent focus:outline-none focus:ring-brand-accent sm:text-sm"
+                className="w-full rounded-md border border-border px-3 py-2 text-foreground focus:border-brand-accent focus:outline-none focus:ring-brand-accent sm:text-sm"
               />
             </div>
           )}
