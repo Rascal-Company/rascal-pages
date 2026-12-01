@@ -67,7 +67,7 @@ export default function CreateAiSiteModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-      <div className="w-full max-w-lg rounded-lg bg-white p-6 shadow-xl">
+      <div className="w-full max-w-lg rounded-lg bg-card p-6 shadow-xl">
         <div className="mb-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
             {mode !== "choose" && (
@@ -92,7 +92,7 @@ export default function CreateAiSiteModal({
                 </svg>
               </button>
             )}
-            <h2 className="text-xl font-bold text-brand-dark">
+            <h2 className="text-xl font-bold text-foreground">
               {mode === "portfolio"
                 ? "Luo portfolio haastattelulla"
                 : "Luo sivu AI:n avulla"}
@@ -122,7 +122,7 @@ export default function CreateAiSiteModal({
 
         {mode === "choose" && (
           <div className="space-y-3">
-            <p className="text-sm text-brand-dark/70">
+            <p className="text-sm text-muted-foreground">
               Valitse mitä haluat luoda.
             </p>
             <button
@@ -132,11 +132,11 @@ export default function CreateAiSiteModal({
             >
               <div className="flex items-center gap-2">
                 <span className="text-lg">📄</span>
-                <span className="font-semibold text-brand-dark">
+                <span className="font-semibold text-foreground">
                   Landing page
                 </span>
               </div>
-              <p className="mt-1 text-sm text-brand-dark/60">
+              <p className="mt-1 text-sm text-muted-foreground">
                 Nopea kampanjasivu yhdellä toiminnolla. Anna tiedot, AI
                 rakentaa.
               </p>
@@ -148,11 +148,11 @@ export default function CreateAiSiteModal({
             >
               <div className="flex items-center gap-2">
                 <span className="text-lg">🎙️</span>
-                <span className="font-semibold text-brand-dark">
+                <span className="font-semibold text-foreground">
                   Portfolio / sivusto
                 </span>
               </div>
-              <p className="mt-1 text-sm text-brand-dark/60">
+              <p className="mt-1 text-sm text-muted-foreground">
                 Vastaa lyhyeen ääni­haastatteluun, ja rakennamme portfoliosi.
                 Sopii kaikille aloille.
               </p>
@@ -198,7 +198,7 @@ export default function CreateAiSiteModal({
               <div>
                 <label
                   htmlFor="title"
-                  className="block text-sm font-medium text-brand-dark mb-2"
+                  className="block text-sm font-medium text-foreground mb-2"
                 >
                   Otsikko
                 </label>
@@ -210,7 +210,7 @@ export default function CreateAiSiteModal({
                     setFormData({ ...formData, title: e.target.value })
                   }
                   disabled={isPending}
-                  className="w-full rounded-md border border-border px-4 py-2 text-brand-dark focus:border-brand-accent focus:outline-none focus:ring-2 focus:ring-brand-accent disabled:opacity-50"
+                  className="w-full rounded-md border border-border px-4 py-2 text-foreground focus:border-brand-accent focus:outline-none focus:ring-2 focus:ring-brand-accent disabled:opacity-50"
                   placeholder="Esim. Ilmainen E-kirja markkinoinnista"
                   required
                 />
@@ -219,7 +219,7 @@ export default function CreateAiSiteModal({
               <div>
                 <label
                   htmlFor="description"
-                  className="block text-sm font-medium text-brand-dark mb-2"
+                  className="block text-sm font-medium text-foreground mb-2"
                 >
                   Kuvaus
                 </label>
@@ -231,7 +231,7 @@ export default function CreateAiSiteModal({
                   }
                   disabled={isPending}
                   rows={4}
-                  className="w-full rounded-md border border-border px-4 py-2 text-brand-dark focus:border-brand-accent focus:outline-none focus:ring-2 focus:ring-brand-accent disabled:opacity-50"
+                  className="w-full rounded-md border border-border px-4 py-2 text-foreground focus:border-brand-accent focus:outline-none focus:ring-2 focus:ring-brand-accent disabled:opacity-50"
                   placeholder="Kerro mistä sivusi käsittelee ja mitä haluat tarjota kävijöille..."
                   required
                 />
@@ -240,7 +240,7 @@ export default function CreateAiSiteModal({
               <div>
                 <label
                   htmlFor="link"
-                  className="block text-sm font-medium text-brand-dark mb-2"
+                  className="block text-sm font-medium text-foreground mb-2"
                 >
                   Linkki
                 </label>
@@ -252,11 +252,11 @@ export default function CreateAiSiteModal({
                     setFormData({ ...formData, link: e.target.value })
                   }
                   disabled={isPending}
-                  className="w-full rounded-md border border-border px-4 py-2 text-brand-dark focus:border-brand-accent focus:outline-none focus:ring-2 focus:ring-brand-accent disabled:opacity-50"
+                  className="w-full rounded-md border border-border px-4 py-2 text-foreground focus:border-brand-accent focus:outline-none focus:ring-2 focus:ring-brand-accent disabled:opacity-50"
                   placeholder="https://esimerkki.fi/lataa-ekirja"
                   required
                 />
-                <p className="mt-1 text-xs text-brand-dark/60">
+                <p className="mt-1 text-xs text-muted-foreground">
                   Mihin käyttäjät ohjataan kun he klikkaavat CTA-nappia
                 </p>
               </div>
@@ -266,7 +266,7 @@ export default function CreateAiSiteModal({
                   type="button"
                   onClick={handleClose}
                   disabled={isPending}
-                  className="rounded-md border border-brand-dark/20 bg-white px-4 py-2 text-sm font-medium text-brand-dark transition-colors hover:bg-brand-light disabled:opacity-50"
+                  className="rounded-md border border-border bg-card px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted disabled:opacity-50"
                 >
                   Peruuta
                 </button>
