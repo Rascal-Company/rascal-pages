@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { Checkbox, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@rascal/theme/ui";
+import { Download } from "lucide-react";
 import { Button } from "@/app/components/ui/button";
 
 interface Lead {
@@ -60,98 +62,70 @@ export default function LeadsTable({ leads }: LeadsTableProps) {
   };
 
   return (
-    <div className="mb-8 rounded-lg border border-brand-dark/10 bg-brand-beige">
-      <div className="border-b border-brand-dark/10 px-6 py-4">
+    <section className="mb-8 rounded-card border border-border bg-card">
+      <div className="border-b border-border px-4 py-4 sm:px-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <h2 className="text-xl font-semibold text-brand-dark">
+          <h2 className="text-title-sm font-semibold text-foreground">
             Liidit ({filteredLeads.length}
             {onlyMarketingConsent && ` / ${leads.length}`})
           </h2>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-            <label className="flex items-center gap-2 text-sm text-brand-dark/70">
-              <input
-                type="checkbox"
+            <label className="flex items-center gap-2 text-body-sm text-muted-foreground">
+              <Checkbox
                 checked={onlyMarketingConsent}
-                onChange={(e) => setOnlyMarketingConsent(e.target.checked)}
-                className="h-4 w-4 rounded border-input text-primary focus:ring-ring"
+                onCheckedChange={(checked) => setOnlyMarketingConsent(checked === true)}
               />
               Vain markkinointilupa
             </label>
             <Button onClick={handleExport} disabled={filteredLeads.length === 0}>
-              <svg
-                className="h-4 w-4"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-                />
-              </svg>
+              <Download aria-hidden />
               Lataa CSV
             </Button>
           </div>
         </div>
       </div>
-      <div className="overflow-x-auto">
-        {filteredLeads.length === 0 ? (
-          <div className="p-8 text-center">
-            <p className="text-sm text-brand-dark/60">
-              {onlyMarketingConsent
-                ? "Ei liidejä joilla on markkinointilupa."
-                : "Ei vielä liidejä. Kun joku täyttää lomakkeen, se näkyy tässä."}
-            </p>
-          </div>
-        ) : (
-          <table className="w-full">
-            <thead className="bg-card">
-              <tr>
-                <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-brand-dark/70">
-                  Sähköposti
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-brand-dark/70">
-                  Nimi
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-brand-dark/70">
-                  Markkinointilupa
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-brand-dark/70">
-                  Päivämäärä
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-brand-dark/10 bg-brand-beige">
-              {filteredLeads.map((lead) => (
-                <tr key={lead.id} className="hover:bg-card/50">
-                  <td className="whitespace-nowrap px-6 py-4 text-sm text-brand-dark">
-                    {lead.email}
-                  </td>
-                  <td className="whitespace-nowrap px-6 py-4 text-sm text-brand-dark">
-                    {lead.name || "-"}
-                  </td>
-                  <td className="whitespace-nowrap px-6 py-4 text-sm">
-                    {lead.marketing_consent ? (
-                      <span className="inline-flex rounded-full bg-success-subtle px-2 py-1 text-xs font-semibold text-success-strong">
-                        Kyllä
-                      </span>
-                    ) : (
-                      <span className="inline-flex rounded-full bg-muted px-2 py-1 text-xs font-semibold text-muted-foreground">
-                        Ei
-                      </span>
-                    )}
-                  </td>
-                  <td className="whitespace-nowrap px-6 py-4 text-sm text-brand-dark/70">
-                    {formatDate(lead.created_at)}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
-      </div>
-    </div>
+      {filteredLeads.length === 0 ? (
+        <div className="p-8 text-center">
+          <p className="text-body-sm text-muted-foreground">
+            {onlyMarketingConsent
+              ? "Ei liidejä joilla on markkinointilupa."
+              : "Ei vielä liidejä. Kun joku täyttää lomakkeen, se näkyy tässä."}
+          </p>
+        </div>
+      ) : (
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead className="px-4 sm:px-6">Sähköposti</TableHead>
+              <TableHead className="px-4 sm:px-6">Nimi</TableHead>
+              <TableHead className="px-4 sm:px-6">Markkinointilupa</TableHead>
+              <TableHead className="px-4 sm:px-6">Päivämäärä</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {filteredLeads.map((lead) => (
+              <TableRow key={lead.id}>
+                <TableCell className="whitespace-nowrap px-4 sm:px-6">{lead.email}</TableCell>
+                <TableCell className="whitespace-nowrap px-4 sm:px-6">{lead.name || "-"}</TableCell>
+                <TableCell className="whitespace-nowrap px-4 sm:px-6">
+                  {lead.marketing_consent ? (
+                    <span className="inline-flex rounded-full bg-success-subtle px-2 py-0.5 text-caption font-semibold text-success-strong">
+                      Kyllä
+                    </span>
+                  ) : (
+                    <span className="inline-flex rounded-full bg-muted px-2 py-0.5 text-caption font-semibold text-muted-foreground">
+                      Ei
+                    </span>
+                  )}
+                </TableCell>
+                <TableCell className="whitespace-nowrap px-4 text-muted-foreground sm:px-6">
+                  {formatDate(lead.created_at)}
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      )}
+    </section>
   );
 }
