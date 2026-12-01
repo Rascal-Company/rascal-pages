@@ -46,7 +46,7 @@ type PendingConfirm = {
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [pending, setPending] = useState<PendingConfirm | null>(null);
   // Ref pitää kirjaa ratkaisemattomasta vahvistuksesta, jotta sama dialogi
-  // ei ratkea kahdesti (painike + sulkeutuminen) ja uusi kysymys perii vanhan.
+  // ei ratkea kahdesti (painike + sulkeutuminen) ja uusi kysymys peruu vanhan.
   const pendingRef = useRef<PendingConfirm | null>(null);
 
   const settle = useCallback((confirmed: boolean) => {
