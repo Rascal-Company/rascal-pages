@@ -44,6 +44,23 @@ All protected endpoints follow this pattern:
 
 Workflow shortcuts (`qnew`, `qplan`, `qcode`, `qcheck`, `qcheckf`, `qcheckt`, `qux`, `qgit`) are defined as skills in `.claude/skills/`.
 
+## Ulkoasu — jaettu tyylikirjasto `@rascal/theme`
+
+> Kaikki Rascalin frontit (rascal-ai, rascal-crm, rascal-pages, rascal-admin ja rascal-id) käyttävät samaa tyylikirjastoa: repo `Rascal-Company/rascal-design`, paketti `@rascal/theme`. Sovellukset eroavat toisistaan vain korostusväriltään: rascal-crm on sininen, muut ovat oransseja.
+>
+> **Miksi:** ennen RAS-1623:a jokainen sovellus ja näkymä tehtiin omilla arvoillaan. Pelkästään rascal-ai:ssa oli 156 eri hex-väriä, 32 tekstikokoa ja kaksi rinnakkaista Button-komponenttia. Tyylit eivät saa enää eriytyä sovelluksittain.
+>
+> Lue `node_modules/@rascal/theme/README.md` ennen käyttöliittymätyötä. Siinä ovat kaikki säännöt, komponentit ja julkaisuohje.
+
+Säännöt koskevat Rascalin omaa käyttöliittymää (dashboard, editori ja asetukset). Asiakkaiden sivustot käyttävät asiakkaan omia värejä, joten niiden koodi on rajattu vahdin ulkopuolelle (ks. `check:design` tiedostossa `package.json`). Älä vie tyylikirjaston rooleja asiakassivustojen renderöintiin.
+
+- **UI-1 (MUST)** Tokenit tulevat paketista (`@import "@rascal/theme/theme.css"`), samoin peruskomponentit ja `cn()` (`@rascal/theme/ui`). `app/components/ui/`:n Button, Input, Label, Textarea, Switch ja DropdownMenu ovat paketin uudelleenvientejä. Card, Dialog, Select ja SegmentedControl jäivät omiksi, koska niiden API tai käytös eroaa paketista. Älä kopioi paketin koodia tähän repoon äläkä tee omaa versiota komponentista, joka paketissa jo on. Sovelluskohtainen komponentti on sallittu, kun paketissa ei ole vastaavaa.
+- **UI-2 (MUST)** Väri on aina rooli: `bg-card`, `bg-muted`, `text-foreground`, `text-muted-foreground`, `border-border`, `text-{primary|success|warning|destructive|info}-strong` ja `bg-…-subtle`. Ei hex-arvoja eikä Tailwindin sävyjä (`bg-gray-200`, `text-emerald-700`). Korostusvärin päällä teksti on `text-primary-foreground`, ei `text-white`.
+- **UI-3 (MUST)** Tekstikoko tulee asteikosta (`text-caption`, `text-body-sm`, `text-body`, `text-title-sm`, `text-title`, `text-headline`, `text-display`), ei `text-[Npx]`-arvoista. Pyöristys on `rounded-field` (kentät ja painikkeet), `rounded-card` (kortit) tai `rounded-full` (sirut ja välilehdet).
+- **UI-4 (MUST)** Jos token tai komponentti puuttuu tai sen arvoa pitää muuttaa, muutos tehdään rascal-designiin: PR, uusi tagi ja tarball-tagin nosto jokaisessa sovelluksessa. Ei paikallisia ohituksia tähän repoon.
+- **UI-5 (MUST)** Vahti (`npm run check:design` ja testien mukana ajettava ratchet-testi `src/styles/designSystem.ratchet.spec.ts`) laskee rikkomukset (hex, Tailwind-sävyt, `text-[Npx]`, raa'at `<button>`it, inline-tyylit, liukuvärit, lasi) ja vertaa niitä lähtötasoon `design-system-baseline.json`. Luvut saavat vain laskea. Älä nosta lähtötasoa `--update`-valitsimella saadaksesi testin läpi.
+- **UI-6 (SHOULD)** Sivu alkaa PageHeaderilla, jonka otsikko on tilannetta kuvaava lause. Näkymässä on enintään yksi korostettu toiminto, ja trendi näytetään aina TrendLabelilla. Ei liukuvärejä, lasipintoja eikä emojeja; ikonit tulevat lucide-reactista.
+
 ## Projektinhallinta — Linear (PM-järjestelmä)
 
 > **Linear on ainoa totuuden lähde devauksen seurannassa.** Cyclet, todot, statukset ja projektien läpivienti hoidetaan Linearissa MCP:n kautta.
