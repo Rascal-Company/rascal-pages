@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createPage, deletePage } from "@/app/actions/pages";
 import { TEMPLATES } from "@/src/lib/templates";
-import { useToast } from "@/app/components/ui/ToastContainer";
+import { useToast } from "@/app/components/providers/ToastProvider";
 import { Button } from "@/app/components/ui/button";
 
 export type PageListItem = {

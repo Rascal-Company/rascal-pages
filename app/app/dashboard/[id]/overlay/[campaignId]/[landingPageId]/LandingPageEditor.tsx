@@ -32,7 +32,7 @@ import { Input } from "@/app/components/ui/input";
 import { Label } from "@/app/components/ui/label";
 import { Switch } from "@/app/components/ui/switch";
 import { Textarea } from "@/app/components/ui/textarea";
-import { useToast } from "@/app/components/ui/ToastContainer";
+import { useToast } from "@/app/components/providers/ToastProvider";
 import {
   createOverlayVariant,
   deleteOverlayLandingPage,

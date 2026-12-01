@@ -2,7 +2,8 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { CircleCheck, Eye, Globe, Inbox, Search, Target, UsersRound } from "lucide-react";
+import { CircleCheck, Eye, Globe, Inbox, Target, UsersRound } from "lucide-react";
+import { SearchInput } from "@rascal/theme/ui";
 import { createClient } from "@/src/utils/supabase/client";
 import LoginModal from "./LoginModal";
 import CreateAiSiteModal from "./CreateAiSiteModal";
@@ -22,7 +23,7 @@ const GROUP_LABELS: Record<SiteKind, string> = {
 import { useRouter } from "next/navigation";
 import { togglePagePublish } from "@/app/actions/toggle-publish";
 import { deleteSite } from "@/app/actions";
-import { useToast } from "@/app/components/ui/ToastContainer";
+import { useToast } from "@/app/components/providers/ToastProvider";
 import ThemeToggle from "@/app/components/ThemeToggle";
 import { createSiteId } from "@/src/lib/types";
 import { AccountMenu } from "./AccountMenu";
@@ -298,20 +299,14 @@ export default function DashboardClient({
                   <span className="font-normal text-muted-foreground">({groupSites.length})</span>
                 </h2>
                 {sites.length > 5 && (
-                  <div className="relative sm:w-64">
-                    <Search
-                      className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
-                      aria-hidden
-                    />
-                    <input
-                      type="search"
-                      value={query}
-                      onChange={(e) => setQuery(e.target.value)}
-                      placeholder="Hae sivustoa"
-                      aria-label="Hae sivustoa"
-                      className="h-8 w-full rounded-lg border border-input bg-background pl-9 pr-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                    />
-                  </div>
+                  <SearchInput
+                    value={query}
+                    onValueChange={setQuery}
+                    placeholder="Hae sivustoa"
+                    aria-label="Hae sivustoa"
+                    size="sm"
+                    className="sm:w-64"
+                  />
                 )}
               </div>
               <div

@@ -12,7 +12,7 @@ import {
   type ApiKeySummary,
 } from "@/app/actions/api-keys";
 import type { DnsRecommendation } from "@/src/lib/vercel-domains";
-import { useToast } from "@/app/components/ui/ToastContainer";
+import { useToast } from "@/app/components/providers/ToastProvider";
 import Link from "next/link";
 import type { SiteId } from "@/src/lib/types";
 import { Button } from "@/app/components/ui/button";

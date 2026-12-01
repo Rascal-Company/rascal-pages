@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Building2, Plus, Sparkles, Trash2, UserRound, UsersRound, type LucideIcon } from "lucide-react";
 import { Button } from "@/app/components/ui/button";
 import { Textarea } from "@/app/components/ui/textarea";
-import { useToast } from "@/app/components/ui/ToastContainer";
+import { useToast } from "@/app/components/providers/ToastProvider";
 import {
   createOverlayProfile,
   deleteOverlayProfile,

@@ -40,7 +40,7 @@ import {
   updateThemeRadius,
 } from "./utils/sectionUpdaters";
 import type { SiteId, SectionId } from "@/src/lib/types";
-import { useToast } from "@/app/components/ui/ToastContainer";
+import { useToast } from "@/app/components/providers/ToastProvider";
 import EditorTopBar from "./EditorTopBar";
 import EditorRail, { type PanelTab } from "./EditorRail";
 import StatusMessages from "./StatusMessages";

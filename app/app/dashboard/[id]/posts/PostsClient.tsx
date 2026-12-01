@@ -10,7 +10,7 @@ import {
   deletePost,
   type PostInput,
 } from "@/app/actions/posts";
-import { useToast } from "@/app/components/ui/ToastContainer";
+import { useToast } from "@/app/components/providers/ToastProvider";
 import { Button } from "@/app/components/ui/button";
 
 interface PostsClientProps {

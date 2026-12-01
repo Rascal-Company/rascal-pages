@@ -4,7 +4,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock("@/app/actions/create-ai-site", () => ({ createAiSite: vi.fn() }));
-vi.mock("@/app/components/ui/ToastContainer", () => ({
+vi.mock("@/app/components/providers/ToastProvider", () => ({
   useToast: () => ({ showToast: vi.fn() }),
 }));
 vi.mock("@/app/components/PortfolioInterview", () => ({ default: () => null }));

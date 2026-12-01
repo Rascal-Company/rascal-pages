@@ -14,7 +14,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { activeSiteAdminNavKey, siteAdminNavItems, type SiteAdminNavKey, type SiteAdminNavKind } from "@/src/lib/site-admin-nav";
-import { cn } from "@/src/lib/utils";
+import { NavTabs } from "@rascal/theme/ui";
 
 export const SITE_ADMIN_NAV_ICONS: Record<SiteAdminNavKey, LucideIcon> = {
   editor: PencilRuler,
@@ -64,32 +64,20 @@ export default function SiteAdminNav({ siteId, kind, label, url }: SiteAdminNavP
           <span className="sr-only sm:not-sr-only">Avaa sivusto</span>
         </a>
       </div>
-      <nav
-        aria-label="Sivuston osiot"
-        className="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-2 [scrollbar-width:none] sm:px-4 lg:px-6"
-      >
-        {siteAdminNavItems(siteId, kind).map((item) => {
-          const Icon = SITE_ADMIN_NAV_ICONS[item.key];
-          const current = item.key === active;
-          return (
-            <Link
-              key={item.key}
-              href={item.href}
-              aria-current={current ? "page" : undefined}
-              className={cn(
-                "relative inline-flex h-10 shrink-0 items-center gap-1.5 px-3 text-sm font-medium transition-colors",
-                "after:absolute after:inset-x-2 after:bottom-0 after:h-0.5 after:rounded-full",
-                current
-                  ? "text-foreground after:bg-primary"
-                  : "text-muted-foreground hover:text-foreground after:bg-transparent",
-              )}
-            >
-              <Icon className="size-4" aria-hidden />
-              {item.label}
-            </Link>
-          );
-        })}
-      </nav>
+      <div className="mx-auto max-w-7xl px-4 pb-2.5 sm:px-6 lg:px-8">
+        <NavTabs
+          aria-label="Sivuston osiot"
+          items={siteAdminNavItems(siteId, kind).map((item) => {
+            const Icon = SITE_ADMIN_NAV_ICONS[item.key];
+            return {
+              href: item.href,
+              label: item.label,
+              icon: <Icon aria-hidden />,
+              active: item.key === active,
+            };
+          })}
+        />
+      </div>
     </header>
   );
 }
