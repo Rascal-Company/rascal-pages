@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { ChevronRight, Sparkles } from "lucide-react";
 import { Switch } from "@/app/components/ui/switch";
-import { useToast } from "@/app/components/ui/ToastContainer";
+import { useToast } from "@/app/components/providers/ToastProvider";
 import { setOverlayVariantActive } from "@/app/actions/overlay";
 import type { OverlayVariantId } from "@/src/lib/overlay";
 import StatsRow from "../StatsRow";

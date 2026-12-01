@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ExternalLink, Trash2 } from "lucide-react";
 import { Switch } from "@/app/components/ui/switch";
-import { useToast } from "@/app/components/ui/ToastContainer";
+import { useToast } from "@/app/components/providers/ToastProvider";
 import { deleteOverlayCampaign, updateOverlayCampaign } from "@/app/actions/overlay";
 import type { SiteId } from "@/src/lib/types";
 import type { OverlayCampaignId } from "@/src/lib/overlay-campaign";
