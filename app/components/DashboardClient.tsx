@@ -197,8 +197,8 @@ export default function DashboardClient({
 
   return (
     <>
-      <div className="min-h-dvh bg-background text-foreground">
-        <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
+      <div className="min-h-dvh bg-background text-foreground md:px-6">
+        <div className="mx-auto w-full max-w-page-full px-4 py-8 sm:px-6 lg:px-8">
           <header className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <h1 className="text-3xl font-bold leading-tight tracking-tight">Sivustot</h1>
