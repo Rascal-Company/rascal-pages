@@ -43,8 +43,8 @@ export default function SiteAdminNav({ siteId, kind, label, url }: SiteAdminNavP
   const active = activeSiteAdminNavKey(pathname, siteId);
 
   return (
-    <header className="sticky top-0 z-30 border-b border-border bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/80">
-      <div className="mx-auto flex h-14 max-w-7xl items-center gap-2 px-4 sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-30 border-b border-border bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/80 md:px-6">
+      <div className="mx-auto flex h-14 w-full max-w-page-full items-center gap-2 px-4 sm:px-6 lg:px-8">
         <Link
           href="/app/dashboard"
           className="-ml-2 inline-flex h-8 shrink-0 items-center gap-0.5 rounded-md px-2 text-sm text-muted-foreground hover:bg-muted hover:text-foreground"
@@ -64,7 +64,7 @@ export default function SiteAdminNav({ siteId, kind, label, url }: SiteAdminNavP
           <span className="sr-only sm:not-sr-only">Avaa sivusto</span>
         </a>
       </div>
-      <div className="mx-auto max-w-7xl px-4 pb-2.5 sm:px-6 lg:px-8">
+      <div className="mx-auto w-full max-w-page-full px-4 pb-2.5 sm:px-6 lg:px-8">
         <NavTabs
           aria-label="Sivuston osiot"
           items={siteAdminNavItems(siteId, kind).map((item) => {

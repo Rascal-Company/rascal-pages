@@ -21,7 +21,10 @@ export default async function Page({ params }: PageProps) {
   return (
     <div className="min-h-dvh bg-brand-light">
       <SiteAdminNav {...nav} />
-      <AnalyticsView siteId={id} />
+      {/* Ulkoreunus: yhdessä näkymän oman reunuksen kanssa 56 px kuten CRM:ssä (RAS-1771). */}
+      <div className="md:px-6">
+        <AnalyticsView siteId={id} />
+      </div>
     </div>
   );
 }
