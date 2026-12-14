@@ -2,7 +2,8 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { CircleCheck, Eye, Globe, Inbox, Search, Target, UsersRound } from "lucide-react";
+import { CircleCheck, Eye, Globe, Inbox, Target, UsersRound } from "lucide-react";
+import { SearchInput } from "@rascal/theme/ui";
 import { createClient } from "@/src/utils/supabase/client";
 import LoginModal from "./LoginModal";
 import CreateAiSiteModal from "./CreateAiSiteModal";
@@ -22,7 +23,7 @@ const GROUP_LABELS: Record<SiteKind, string> = {
 import { useRouter } from "next/navigation";
 import { togglePagePublish } from "@/app/actions/toggle-publish";
 import { deleteSite } from "@/app/actions";
-import { useToast } from "@/app/components/ui/ToastContainer";
+import { useToast } from "@/app/components/providers/ToastProvider";
 import ThemeToggle from "@/app/components/ThemeToggle";
 import { createSiteId } from "@/src/lib/types";
 import { AccountMenu } from "./AccountMenu";
@@ -209,8 +210,8 @@ export default function DashboardClient({
           onActivated={() => togglePublishMutation.mutate({ siteId: planSiteId, published: true })}
         />
       )}
-      <div className="min-h-dvh bg-background text-foreground">
-        <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
+      <div className="min-h-dvh bg-background text-foreground md:px-6">
+        <div className="mx-auto w-full max-w-page-full px-4 py-8 sm:px-6 lg:px-8">
           <header className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <h1 className="text-3xl font-bold leading-tight tracking-tight">Sivustot</h1>
@@ -311,20 +312,14 @@ export default function DashboardClient({
                   <span className="font-normal text-muted-foreground">({groupSites.length})</span>
                 </h2>
                 {sites.length > 5 && (
-                  <div className="relative sm:w-64">
-                    <Search
-                      className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
-                      aria-hidden
-                    />
-                    <input
-                      type="search"
-                      value={query}
-                      onChange={(e) => setQuery(e.target.value)}
-                      placeholder="Hae sivustoa"
-                      aria-label="Hae sivustoa"
-                      className="h-8 w-full rounded-lg border border-input bg-background pl-9 pr-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                    />
-                  </div>
+                  <SearchInput
+                    value={query}
+                    onValueChange={setQuery}
+                    placeholder="Hae sivustoa"
+                    aria-label="Hae sivustoa"
+                    size="sm"
+                    className="sm:w-64"
+                  />
                 )}
               </div>
               <div
@@ -349,7 +344,7 @@ export default function DashboardClient({
                 sections.map((section) => (
                   <div key={section.kind}>
                     {group === "all" && sections.length > 1 && (
-                      <h3 className="border-b border-border bg-muted/20 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                      <h3 className="border-b border-border bg-muted/20 px-4 py-1.5 text-caption font-semibold uppercase tracking-wide text-muted-foreground">
                         {GROUP_LABELS[section.kind]} · {section.sites.length}
                       </h3>
                     )}

@@ -3,6 +3,7 @@ import { redirect, notFound } from "next/navigation";
 import LeadsTable from "./LeadsTable";
 
 import { getHomeUrl } from "@/app/lib/navigation";
+import { getActiveOrgMember } from "@/src/lib/active-org";
 
 /** Sisältö sekä editorin päälle avautuvaan ikkunaan että erilliselle sivulle. */
 export default async function AnalyticsView({ siteId }: { siteId: string }) {
@@ -17,11 +18,7 @@ export default async function AnalyticsView({ siteId }: { siteId: string }) {
   }
 
   // 2. Get user's organization
-  const { data: orgMember } = await supabase
-    .from("org_members")
-    .select("org_id")
-    .eq("auth_user_id", user.id)
-    .maybeSingle();
+  const orgMember = await getActiveOrgMember(supabase, user.id);
 
   if (!orgMember) {
     return <div>Virhe: Organisaatiota ei löydy.</div>;
@@ -64,7 +61,7 @@ export default async function AnalyticsView({ siteId }: { siteId: string }) {
 
   return (
     <div>
-      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+      <div className="mx-auto w-full max-w-page-full px-4 py-8 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-brand-dark">Analytiikka</h1>
@@ -142,9 +139,9 @@ export default async function AnalyticsView({ siteId }: { siteId: string }) {
                         <span
                           className={`inline-flex rounded-full px-2 py-1 text-xs font-semibold ${
                             event.event_type === "page_view"
-                              ? "bg-blue-100 text-blue-800"
+                              ? "bg-info-subtle text-info-strong"
                               : event.event_type === "cta_click"
-                                ? "bg-green-100 text-green-800"
+                                ? "bg-success-subtle text-success-strong"
                                 : "bg-muted text-muted-foreground"
                           }`}
                         >

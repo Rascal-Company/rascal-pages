@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import { ToastProvider } from "./components/ui/ToastContainer";
+import { ToastProvider } from "./components/providers/ToastProvider";
+import { RascalLinkRoot } from "./components/providers/RascalLinkRoot";
 import { QueryProvider } from "./components/providers/QueryProvider";
 
 const geistSans = Geist({
@@ -30,7 +31,9 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
         <QueryProvider>
-          <ToastProvider>{children}</ToastProvider>
+          <RascalLinkRoot>
+            <ToastProvider>{children}</ToastProvider>
+          </RascalLinkRoot>
         </QueryProvider>
       </body>
     </html>

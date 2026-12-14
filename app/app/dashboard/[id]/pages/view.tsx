@@ -5,6 +5,7 @@ import PagesClient, { type PageListItem } from "./PagesClient";
 import { getDefaultTemplate } from "@/src/lib/templates";
 import { allowedTemplateList, defaultTemplateIdFor } from "@/src/lib/entitlements";
 import { getSiteEntitlements } from "@/src/lib/site-plan-server";
+import { getActiveOrgMember } from "@/src/lib/active-org";
 
 
 /** Sisältö sekä editorin päälle avautuvaan ikkunaan että erilliselle sivulle. */
@@ -18,11 +19,7 @@ export default async function SitePagesView({ siteId: id }: { siteId: string }) 
     redirect(getHomeUrl());
   }
 
-  const { data: orgMember } = await supabase
-    .from("org_members")
-    .select("org_id")
-    .eq("auth_user_id", user.id)
-    .maybeSingle();
+  const orgMember = await getActiveOrgMember(supabase, user.id);
 
   if (!orgMember) {
     return <div>Virhe: Organisaatiota ei löydy.</div>;

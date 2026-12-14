@@ -86,6 +86,7 @@ export default function SortableSectionItem({
             onToggleVisibility();
           }}
           title={section.isVisible ? "Piilota" : "Näytä"}
+          aria-label={section.isVisible ? "Piilota" : "Näytä"}
         >
           {section.isVisible ? (
             <svg
@@ -133,6 +134,7 @@ export default function SortableSectionItem({
             onDuplicate();
           }}
           title="Kopioi"
+          aria-label="Kopioi"
         >
           <svg
             className="h-4 w-4"
@@ -158,6 +160,7 @@ export default function SortableSectionItem({
             onRemove();
           }}
           title="Poista"
+          aria-label="Poista"
         >
           <svg
             className="h-4 w-4"

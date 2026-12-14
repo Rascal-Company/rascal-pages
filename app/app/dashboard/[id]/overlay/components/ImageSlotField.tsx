@@ -81,7 +81,7 @@ export default function ImageSlotField({
           {uploading ? "Ladataan…" : dragging ? "Pudota kuva" : "Vaihda kuva"}
         </button>
         {value && !uploading && (
-          <span className="pointer-events-none absolute left-2 top-2 rounded-full bg-primary px-2 py-0.5 text-[10px] font-semibold text-primary-foreground">
+          <span className="pointer-events-none absolute left-2 top-2 rounded-full bg-primary px-2 py-0.5 text-caption font-semibold text-primary-foreground">
             Vaihdettu
           </span>
         )}

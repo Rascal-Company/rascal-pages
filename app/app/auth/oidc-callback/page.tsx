@@ -30,7 +30,7 @@ export default function OidcCallbackPage() {
       <div className="w-full max-w-md rounded-lg bg-brand-beige p-6 text-center shadow-xl">
         {errored ? (
           <>
-            <p className="mb-4 text-sm text-red-800">
+            <p className="mb-4 text-sm text-destructive-strong">
               Kirjautuminen epäonnistui. Yritä uudelleen.
             </p>
             <a href="/app/login" className="text-brand-dark underline">

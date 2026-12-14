@@ -13,6 +13,7 @@ import {
   type Entitlements,
 } from "@/src/lib/entitlements";
 import { getSiteEntitlements } from "@/src/lib/site-plan-server";
+import { getActiveOrgMember } from "@/src/lib/active-org";
 
 export type CreatePageInput = {
   title: string;
@@ -37,11 +38,7 @@ async function resolveOrgId(
     return { error: "Sinun täytyy olla kirjautunut sisään." };
   }
 
-  const { data: orgMember } = await supabase
-    .from("org_members")
-    .select("org_id")
-    .eq("auth_user_id", user.id)
-    .maybeSingle();
+  const orgMember = await getActiveOrgMember(supabase, user.id);
 
   if (!orgMember) return { error: "Käyttäjätiliä ei löydy." };
   return { orgId: orgMember.org_id };

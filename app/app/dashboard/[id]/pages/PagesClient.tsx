@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createPage, deletePage } from "@/app/actions/pages";
 import { TEMPLATES } from "@/src/lib/templates";
-import { useToast } from "@/app/components/ui/ToastContainer";
+import { useToast } from "@/app/components/providers/ToastProvider";
 import { Button } from "@/app/components/ui/button";
 
 export type PageListItem = {
@@ -117,7 +117,7 @@ export default function PagesClient({
 
   return (
     <div>
-      <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
+      <div className="mx-auto w-full max-w-page-full px-4 py-8 sm:px-6 lg:px-8">
         <div className="mb-8">
           <div className="flex items-center justify-between">
             <div>
@@ -245,8 +245,8 @@ export default function PagesClient({
                   <span
                     className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${
                       page.published
-                        ? "bg-green-100 text-green-800"
-                        : "bg-yellow-100 text-yellow-800"
+                        ? "bg-success-subtle text-success-strong"
+                        : "bg-warning-subtle text-warning-strong"
                     }`}
                   >
                     {page.published ? "Julkaistu" : "Luonnos"}
@@ -267,7 +267,7 @@ export default function PagesClient({
                   <button
                     onClick={() => setPendingDelete(page)}
                     disabled={deletingSlug === page.slug}
-                    className="rounded-md border border-red-300 bg-card px-3 py-1.5 text-sm font-medium text-red-600 hover:bg-red-50 disabled:opacity-50"
+                    className="rounded-md border border-destructive/30 bg-card px-3 py-1.5 text-sm font-medium text-destructive-strong hover:bg-destructive-subtle disabled:opacity-50"
                   >
                     {deletingSlug === page.slug ? "Poistetaan…" : "Poista"}
                   </button>
@@ -298,7 +298,7 @@ export default function PagesClient({
               <button
                 onClick={() => handleDelete(pendingDelete.slug)}
                 disabled={deletingSlug === pendingDelete.slug}
-                className="rounded-md bg-red-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-red-700 disabled:opacity-50"
+                className="rounded-md bg-destructive px-4 py-2 text-sm font-medium text-destructive-foreground transition-colors hover:bg-destructive-strong disabled:opacity-50"
               >
                 {deletingSlug === pendingDelete.slug ? "Poistetaan…" : "Poista"}
               </button>

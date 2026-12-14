@@ -163,7 +163,7 @@ export default function BlockEditor({
               />
             );
           default:
-            return <p className="text-sm text-gray-500">Ei muokattavaa.</p>;
+            return <p className="text-sm text-muted-foreground">Ei muokattavaa.</p>;
         }
       })()}
     </div>

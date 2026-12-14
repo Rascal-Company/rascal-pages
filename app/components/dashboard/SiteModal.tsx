@@ -40,7 +40,7 @@ export default function SiteModal({
             aria-label="Sivuston hallinta"
             className="flex shrink-0 gap-1 overflow-x-auto border-b border-border p-2 [scrollbar-width:none] md:w-56 md:flex-col md:border-b-0 md:border-r md:p-3"
           >
-            <p className="hidden px-2.5 pb-2 pt-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground md:block">
+            <p className="hidden px-2.5 pb-2 pt-1 text-caption font-semibold uppercase tracking-wide text-muted-foreground md:block">
               Sivusto
             </p>
             {items.map((item) => {

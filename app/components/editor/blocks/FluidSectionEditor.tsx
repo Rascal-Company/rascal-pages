@@ -83,7 +83,7 @@ export default function FluidSectionEditor({
               key={option.label}
               type="button"
               onClick={() => add(option)}
-              className="flex flex-col items-center gap-1 rounded-lg border border-border py-2.5 text-[11px] font-medium text-muted-foreground transition-colors hover:border-foreground/30 hover:text-foreground active:scale-[0.97]"
+              className="flex flex-col items-center gap-1 rounded-lg border border-border py-2.5 text-caption font-medium text-muted-foreground transition-colors hover:border-foreground/30 hover:text-foreground active:scale-[0.97]"
             >
               <option.icon className="size-4" aria-hidden />
               {option.label}
@@ -156,7 +156,7 @@ export default function FluidSectionEditor({
                 onClick={() => fluid?.select(sectionId, block.id)}
                 className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-sm hover:bg-muted"
               >
-                <span className="w-14 shrink-0 text-[11px] text-muted-foreground">
+                <span className="w-14 shrink-0 text-caption text-muted-foreground">
                   {TYPE_LABEL[block.type]}
                 </span>
                 <span className="truncate">{blockSummary(block)}</span>
@@ -246,7 +246,7 @@ function SectionHeightField({
           </button>
         )}
       </div>
-      <p className="text-[11px] text-muted-foreground">
+      <p className="text-caption text-muted-foreground">
         Jätä tyhjää tilaa osion alle tai vedä osion alareunan kahvasta.
       </p>
     </div>
