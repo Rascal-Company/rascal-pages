@@ -1,5 +1,6 @@
 "use client";
 
+import { SITE_PRIVACY_URL } from "@/src/lib/links";
 import { useActionState, useId, useState } from "react";
 import { joinWaitlist, type WaitlistState } from "@/app/actions/waitlist";
 import { REFERRAL_JUMP } from "@/src/lib/waitlist";
@@ -105,7 +106,10 @@ export default function WaitlistForm({ tone = "light" }: WaitlistFormProps) {
         className="absolute -left-[9999px] h-px w-px opacity-0"
       />
       <p className={`mt-3 text-[0.8125rem] ${tone === "dark" ? "text-white/60" : "text-[color:var(--ink-muted)]"}`}>
-        Lähetämme sähköpostia Rascal Pagesin avaamisesta. Voit perua tilauksen milloin tahansa.
+        Lähetämme sähköpostia Rascal Pagesin avaamisesta. Voit perua tilauksen milloin tahansa.{" "}
+        <a href={SITE_PRIVACY_URL} className="underline underline-offset-2">
+          Tietosuojaseloste
+        </a>
       </p>
       {error && (
         <p id={errorId} role="alert" className={`mt-3 text-sm font-medium ${tone === "dark" ? "text-[#ffb59a]" : "text-[color:var(--accent-ink)]"}`}>

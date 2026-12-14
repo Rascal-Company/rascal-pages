@@ -1,5 +1,6 @@
 import { Clock, ShieldX } from "lucide-react";
 import { AccountMenu } from "@/app/components/AccountMenu";
+import { CONTACT_URL, PRICING_URL } from "@/src/lib/links";
 import type { BrandOption } from "@/app/actions/brand";
 import { BrandSwitchButtons } from "@/src/components/BrandSwitchButtons";
 
@@ -49,7 +50,7 @@ export function NoAccessPage({
           ) : null}
           <div className="flex flex-col items-center gap-3">
             <a
-              href="https://www.rascal.fi/hinnat"
+              href={PRICING_URL}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex h-10 items-center rounded-lg bg-primary px-6 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
@@ -57,7 +58,7 @@ export function NoAccessPage({
               {trialExpired ? "Päivitä tilaus" : "Katso hinnat"}
             </a>
             <a
-              href="mailto:info@rascal.fi"
+              href={CONTACT_URL}
               className="inline-flex h-10 items-center rounded-lg px-6 text-sm font-semibold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
             >
               Ota yhteyttä

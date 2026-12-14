@@ -45,6 +45,7 @@ export default async function SettingsView({ siteId: id }: { siteId: string }) {
     googleTagManagerId: (siteSettings.googleTagManagerId as string) || "",
     googleAnalyticsId: (siteSettings.googleAnalyticsId as string) || "",
     metaPixelId: (siteSettings.metaPixelId as string) || "",
+    privacyPolicyUrl: (siteSettings.privacyPolicyUrl as string) || "",
   };
 
   // Hae organisaation API-avaimet (ei key_hash:ia clientille)

@@ -3,6 +3,8 @@ import { createClient } from "@/src/utils/supabase/server";
 import { notFound } from "next/navigation";
 import SiteRenderer from "@/app/components/renderer/SiteRenderer";
 import { createSiteId } from "@/src/lib/types";
+import { safeAnalyticsIds } from "@/src/lib/analytics-ids";
+import { parsePrivacyUrl } from "@/src/lib/privacy-url";
 import ThirdPartyScripts from "@/app/components/analytics/ThirdPartyScripts";
 import {
   getPublishedPosts,
@@ -97,40 +99,8 @@ export default async function PublicSitePage({ params, searchParams }: PageProps
   const { domain } = await params;
   const supabase = await createClient();
 
-  console.log("[PublicSitePage] Haetaan sivustoa domainilla:", domain);
-
-  // Hae sivuston tiedot subdomainin tai custom domainin perusteella
-  const { data: site, error: siteError } = await supabase
-    .from("sites")
-    .select("*")
-    .or(`subdomain.eq.${domain},custom_domain.eq.${domain}`)
-    .maybeSingle();
-
-  if (siteError) {
-    console.error("[PublicSitePage] Virhe sivuston haussa:", siteError);
-    notFound();
-  }
-
-  if (!site) {
-    console.log(
-      `[PublicSitePage] Sivustoa ei löydy domainilla: ${domain}. Tarkista että custom_domain tai subdomain on tallennettu tietokantaan.`,
-    );
-
-    // Debug: Hae kaikki sivustot nähdäksemme mitä tietokannassa on
-    const { data: allSites } = await supabase
-      .from("sites")
-      .select("id, subdomain, custom_domain")
-      .limit(10);
-    console.log("[PublicSitePage] Tietokannassa olevat sivustot:", allSites);
-
-    notFound();
-  }
-
-  console.log("[PublicSitePage] Sivusto löytyi:", {
-    id: site.id,
-    subdomain: site.subdomain,
-    custom_domain: site.custom_domain,
-  });
+  const site = await getSiteByDomain(domain);
+  if (!site) notFound();
 
   // Hae julkaistu sivu (slug='home' oletuksena)
   // Huom: Jos sivua ei ole julkaistu, käytetään oletussisältöä
@@ -178,19 +148,11 @@ export default async function PublicSitePage({ params, searchParams }: PageProps
         })
       : null;
 
-  // Hae analytiikka-asetukset
-  const settings = (site.settings as Record<string, unknown>) || {};
-  const gtmId = settings.googleTagManagerId as string | undefined;
-  const ga4Id = settings.googleAnalyticsId as string | undefined;
-  const metaPixelId = settings.metaPixelId as string | undefined;
+  const ids = safeAnalyticsIds(site.settings);
+  const privacyUrl = parsePrivacyUrl(site.settings?.privacyPolicyUrl);
 
   return (
     <>
-      <ThirdPartyScripts
-        gtmId={gtmId}
-        ga4Id={ga4Id}
-        metaPixelId={metaPixelId}
-      />
       {personJsonLd && <JsonLd data={personJsonLd} />}
       {overlay.script}
       <SiteRenderer
@@ -199,7 +161,15 @@ export default async function PublicSitePage({ params, searchParams }: PageProps
         posts={posts}
         siteNav={chrome.navLinks}
         siteBrand={chrome.brand}
+        privacyUrl={privacyUrl}
         currentPath="/"
+      />
+      <ThirdPartyScripts
+        gtmId={ids.googleTagManagerId}
+        ga4Id={ids.googleAnalyticsId}
+        metaPixelId={ids.metaPixelId}
+        hasOverlay={overlay.script !== null}
+        privacyUrl={privacyUrl}
       />
     </>
   );

@@ -36,6 +36,7 @@ interface SettingsClientProps {
     googleTagManagerId?: string;
     googleAnalyticsId?: string;
     metaPixelId?: string;
+    privacyPolicyUrl?: string;
   };
   initialApiKeys: ApiKeySummary[];
 }
@@ -186,11 +187,11 @@ function DomainSection({
   const [domainVerified, setDomainVerified] = useState<boolean | null>(null);
   const [isDomainBusy, setIsDomainBusy] = useState(false);
 
-  const handleSaveDomain = async () => {
+  const handleSaveDomain = async (value: string) => {
     setIsDomainBusy(true);
     setDomainVerified(null);
     try {
-      const result = await updateSiteDomain(siteId, domainInput);
+      const result = await updateSiteDomain(siteId, value);
       if (result.error && !result.domain) {
         showToast(result.error, "error");
         return;
@@ -248,7 +249,7 @@ function DomainSection({
           className={inputClass}
         />
         <Button
-          onClick={handleSaveDomain}
+          onClick={() => handleSaveDomain(domainInput)}
           disabled={isDomainBusy}
           size="lg"
           className="shrink-0"
@@ -305,10 +306,7 @@ function DomainSection({
               Tarkista tila
             </button>
             <button
-              onClick={() => {
-                setDomainInput("");
-                void handleSaveDomain();
-              }}
+              onClick={() => handleSaveDomain("")}
               disabled={isDomainBusy}
               className="text-sm font-medium text-destructive hover:text-destructive/90 disabled:opacity-50"
             >
@@ -333,6 +331,7 @@ function AnalyticsSection({
   const [gtmId, setGtmId] = useState(initialSettings.googleTagManagerId || "");
   const [ga4Id, setGa4Id] = useState(initialSettings.googleAnalyticsId || "");
   const [pixelId, setPixelId] = useState(initialSettings.metaPixelId || "");
+  const [privacyUrl, setPrivacyUrl] = useState(initialSettings.privacyPolicyUrl || "");
   const [isSaving, setIsSaving] = useState(false);
   const lastSaveRef = useRef<Date | null>(null);
 
@@ -354,12 +353,13 @@ function AnalyticsSection({
         googleTagManagerId: gtmId || undefined,
         googleAnalyticsId: ga4Id || undefined,
         metaPixelId: pixelId || undefined,
+        privacyPolicyUrl: privacyUrl,
       });
 
       if (!result.success) {
         showToast(result.error, "error");
       } else {
-        showToast("Seurantakoodit tallennettu!", "success");
+        showToast("Asetukset tallennettu!", "success");
       }
     } catch {
       showToast("Odottamaton virhe tapahtui. Yritä uudelleen.", "error");
@@ -370,8 +370,8 @@ function AnalyticsSection({
 
   return (
     <SectionCard
-      title="Analytiikka & Seuranta"
-      description="Lisää seurantapikselit markkinointia varten. Koodit aktivoituvat julkaistulla sivustolla."
+      title="Analytiikka ja tietosuoja"
+      description="Seurantakoodit latautuvat julkaistulla sivustolla vasta, kun kävijä hyväksyy evästeet."
     >
       <div className="space-y-4">
         <div>
@@ -425,13 +425,30 @@ function AnalyticsSection({
           />
         </div>
 
+        <div>
+          <label htmlFor="privacyUrl" className="mb-1 block text-sm font-medium text-brand-dark">
+            Tietosuojaselosteen osoite
+          </label>
+          <input
+            type="url"
+            id="privacyUrl"
+            value={privacyUrl}
+            onChange={(e) => setPrivacyUrl(e.target.value)}
+            placeholder="https://yritys.fi/tietosuoja"
+            className={inputClass}
+          />
+          <p className="mt-1 text-sm text-brand-dark/60">
+            Linkki näkyy lomakkeiden alla ja evästepalkissa.
+          </p>
+        </div>
+
         <Button
           onClick={handleSaveAnalytics}
           disabled={isSaving}
           size="lg"
           className="mt-2"
         >
-          {isSaving ? "Tallennetaan..." : "Tallenna koodit"}
+          {isSaving ? "Tallennetaan..." : "Tallenna"}
         </Button>
       </div>
     </SectionCard>
