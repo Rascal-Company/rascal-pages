@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { hostToSiteDomain } from "./domains";
+import { hostToSiteDomain, isSiteDomain } from "./domains";
 
 const ROOT = "rascalpages.fi";
 
@@ -18,5 +18,15 @@ describe(hostToSiteDomain, () => {
 
   test("returns the host as-is when it equals the root domain", () => {
     expect(hostToSiteDomain("rascalpages.fi", ROOT)).toBe("rascalpages.fi");
+  });
+});
+
+describe("isSiteDomain", () => {
+  test.each(["sami", "oma-firma", "oma-firma.fi", "xn--mets-koa.fi"])("hyväksyy %s", (value) => {
+    expect(isSiteDomain(value)).toBe(true);
+  });
+
+  test.each(["foo,custom_domain.not.is.null", "a.eq.b)", "a b", "%2c", "-a", "a..fi", ""])("hylkää %s", (value) => {
+    expect(isSiteDomain(value)).toBe(false);
   });
 });
