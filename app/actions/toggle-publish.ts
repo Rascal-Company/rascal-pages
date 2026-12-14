@@ -4,7 +4,7 @@ import { createClient } from '@/src/utils/supabase/server';
 import { revalidatePath } from 'next/cache';
 import type { SiteId } from '@/src/lib/types';
 import { checkPagePublish } from '@/src/lib/site-plan-server';
-import { publishBlockError, templateIdOf, type PublishErrorResult } from './utils/publish-gate';
+import { publishBlockError, type PublishErrorResult } from './utils/publish-gate';
 import { getActiveOrgMember } from '@/src/lib/active-org';
 
 export async function togglePagePublish(
@@ -48,7 +48,7 @@ export async function togglePagePublish(
   // 4. Hae sivuston sivu pyydetyllä slugilla (oletus 'home')
   const { data: page, error: pageError } = await supabase
     .from('pages')
-    .select('id, published, content, page_drafts(content)')
+    .select('id, published, page_drafts(content)')
     .eq('site_id', siteId)
     .eq('slug', pageSlug)
     .maybeSingle();
@@ -69,7 +69,6 @@ export async function togglePagePublish(
       siteId,
       orgId: orgMember.org_id,
       pageSlug,
-      templateId: templateIdOf(draft?.content ?? page.content),
     });
     if (!check.ok) return publishBlockError(check.code);
   }

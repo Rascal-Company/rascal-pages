@@ -95,14 +95,13 @@ export async function checkPagePublish(input: {
   siteId: string;
   orgId: string;
   pageSlug: string;
-  templateId: string | null;
 }): Promise<PublishCheck> {
   try {
     const [entitlements, publishedCount] = await Promise.all([
       getSiteEntitlements(input.siteId, input.orgId),
       countOtherPublishedPages(input.siteId, input.pageSlug),
     ]);
-    const code = publishBlockReason({ entitlements, templateId: input.templateId, publishedCount });
+    const code = publishBlockReason({ entitlements, publishedCount });
     return code ? { ok: false, code } : { ok: true };
   } catch (error) {
     console.error("Julkaisuoikeuden tarkistus epäonnistui:", error);

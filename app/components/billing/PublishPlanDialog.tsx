@@ -61,7 +61,7 @@ export default function PublishPlanDialog({
         <DialogHeader>
           <DialogTitle>Julkaise sivusto</DialogTitle>
           <DialogDescription>
-            Sivuston julkaisu maksaa 19 €/kk (alv 0). Sisältää oman domainin ja enintään viisi julkaistua sivua.
+            Sivuston julkaisu maksaa 19 €/kk (alv 0). Sisältää kaikki pohjat, oman domainin ja enintään viisi julkaistua sivua. Blogikirjoituksia ei lasketa mukaan.
           </DialogDescription>
         </DialogHeader>
         <div className="grid gap-3 sm:grid-cols-2">
@@ -84,7 +84,7 @@ export default function PublishPlanDialog({
           </p>
         )}
         <p className="text-xs text-muted-foreground">
-          Landerit ja personointi sisältyvät Rascal-pakettiin.{" "}
+          Personointi ja A/B-testaus sisältyvät Rascal-pakettiin.{" "}
           <a href={RASCAL_SITE_URL} target="_blank" rel="noreferrer" className="underline underline-offset-2">
             Varaa demo
           </a>

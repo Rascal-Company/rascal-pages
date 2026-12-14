@@ -1,16 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { PUBLISH_BLOCK_MESSAGES } from '@/src/lib/entitlements';
-import { publishBlockError, templateIdOf } from './publish-gate';
-
-describe('templateIdOf', () => {
-  it('lukee templateId:n sisällöstä', () => {
-    expect(templateIdOf({ templateId: 'portfolio', sections: [] })).toBe('portfolio');
-  });
-
-  it.each([null, undefined, 'x', {}, { templateId: '' }, { templateId: 5 }])('palauttaa null: %j', (content) => {
-    expect(templateIdOf(content)).toBeNull();
-  });
-});
+import { publishBlockError } from './publish-gate';
 
 describe('publishBlockError', () => {
   it('käyttää estokoodin viestiä', () => {

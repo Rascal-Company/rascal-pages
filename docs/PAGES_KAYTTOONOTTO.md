@@ -31,7 +31,6 @@ Haara `feature/pages-vaihe2` (PR #56 + main + vaihe 1 + korjaukset). Järjestys 
 
 ### Päätökset ennen aloitusta
 
-- Mitä 19 € sisältää. Koodi lukitsee nyt landerit Basicilta (`BASIC_TEMPLATE_IDS`), mutta etusivu myy niitä.
 - Kenen Stripe-tilille maksut tulevat (Rascal vai Mak8r).
 - Pages-kiintiöt nykyisille kolmelle organisaatiolle. Oletus on 1 sivusto ja 25 sivua.
 

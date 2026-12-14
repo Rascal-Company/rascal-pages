@@ -79,8 +79,6 @@ type EditorProps = {
   /** Julkaistulla sivulla on tallennettu luonnos, jota ei ole julkaistu. */
   initialHasUnpublishedChanges?: boolean;
   crmEnabled: boolean;
-  /** Paketin sallimat pohjat; null = kaikki (RAS-1169). */
-  allowedTemplateIds?: string[] | null;
 };
 
 export default function Editor({
@@ -94,7 +92,6 @@ export default function Editor({
   initialPublished = false,
   initialHasUnpublishedChanges = false,
   crmEnabled,
-  allowedTemplateIds = null,
 }: EditorProps) {
   const { showToast, showConfirm } = useToast();
   // Vanhat osiot muunnetaan vapaiksi osioiksi kerran, editorin avautuessa.
@@ -492,7 +489,6 @@ export default function Editor({
                       <TemplateSelector
                         currentTemplateId={content.templateId || "saas-modern"}
                         onTemplateChange={handleTemplateChange}
-                        allowedTemplateIds={allowedTemplateIds}
                       />
                     </div>
                   )}

@@ -3,8 +3,6 @@ import { redirect } from "next/navigation";
 import Editor from "./EditorClient";
 import { createSiteId } from "@/src/lib/types";
 import { getHomeUrl } from "@/app/lib/navigation";
-import { allowedTemplateList, defaultTemplateIdFor } from "@/src/lib/entitlements";
-import { getSiteEntitlements } from "@/src/lib/site-plan-server";
 import { getActiveOrgMember } from "@/src/lib/active-org";
 import { editableContent, pageHasUnpublishedChanges } from "@/src/lib/draft-publish";
 import type { TemplateConfig } from "@/src/lib/templates";
@@ -78,20 +76,9 @@ export default async function SiteEditorPage({
     redirect(`/app/dashboard/${id}/pages`);
   }
 
-  // Paketin oikeudet: lukitut pohjat ja oletuspohja (RAS-1169). Virheessä
-  // editori näyttää kaikki pohjat; julkaisu tarkistetaan silti palvelimella.
-  const entitlements = await getSiteEntitlements(id, orgMember.org_id).catch((error) => {
-    console.error("Pakettioikeuksien haku epäonnistui:", error);
-    return null;
-  });
-  const allowedTemplateIds = entitlements ? allowedTemplateList(entitlements) : null;
-
   // Oletussisältö jos sivua ei ole - käytä oletustemplatea
-  const { getDefaultTemplate, getTemplateById } = await import("@/src/lib/templates");
-  const preferredTemplate = getDefaultTemplate();
-  const defaultTemplate = entitlements
-    ? (getTemplateById(defaultTemplateIdFor(entitlements, preferredTemplate.id)) ?? preferredTemplate)
-    : preferredTemplate;
+  const { getDefaultTemplate } = await import("@/src/lib/templates");
+  const defaultTemplate = getDefaultTemplate();
   const defaultContent = defaultTemplate.defaultContent;
 
   // Editori muokkaa luonnosta, jos sellainen on; muuten live-sisältöä tai oletusta.
@@ -123,7 +110,6 @@ export default async function SiteEditorPage({
       initialPublished={initialPublished}
       initialHasUnpublishedChanges={hasUnpublishedChanges}
       crmEnabled={crmEnabled}
-      allowedTemplateIds={allowedTemplateIds}
     />
   );
 }

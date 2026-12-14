@@ -23,8 +23,6 @@ export type RascalPagesQuota = {
 
 export type Entitlements = {
   canPublish: boolean;
-  /** "all" tai sallitut templateId:t (lukitut näytetään 🔒). */
-  allowedTemplateIds: "all" | ReadonlySet<string>;
   overlays: boolean;
   /** Julkaistuja sivuja per sivusto; null = rajaton. Blogi ei laske. */
   maxPublishedPages: number | null;
@@ -35,14 +33,6 @@ export type Entitlements = {
 export const BASIC_PAGE_LIMIT = 5;
 export const DRAFT_SITE_LIMIT = 3;
 export const PAST_DUE_GRACE_DAYS = 7;
-
-/** Basicissa vain portfolio-/referenssisivut; tyhjä pohja on mukana omaa sivua varten. */
-export const BASIC_TEMPLATE_IDS: ReadonlySet<string> = new Set([
-  "portfolio",
-  "personal",
-  "personal-brand",
-  "blank",
-]);
 
 const DEFAULT_RASCAL_QUOTA: RascalPagesQuota = { includedSites: 1, maxPages: 25 };
 
@@ -98,13 +88,11 @@ export function resolveEntitlements(input: {
   // Rascal-organisaation kaikki sivustot (myös maksetut lisäsivustot) perivät Rascal-ominaisuudet.
   const features: Omit<Entitlements, "canPublish" | "customDomain"> = rascal
     ? {
-        allowedTemplateIds: "all",
         overlays: true,
         maxPublishedPages: rascal.maxPages,
         showBadge: false,
       }
     : {
-        allowedTemplateIds: BASIC_TEMPLATE_IDS,
         overlays: false,
         maxPublishedPages: BASIC_PAGE_LIMIT,
         showBadge: true,
@@ -113,30 +101,15 @@ export function resolveEntitlements(input: {
   return { ...features, canPublish, customDomain: sitePlan.tier !== "draft" };
 }
 
-export function isTemplateAllowed(entitlements: Entitlements, templateId: string): boolean {
-  return entitlements.allowedTemplateIds === "all" || entitlements.allowedTemplateIds.has(templateId);
-}
-
 /** Voiko sivustolle julkaista vielä yhden sivun, kun `publishedCount` on jo julkaistu. */
 export function canPublishAnotherPage(entitlements: Entitlements, publishedCount: number): boolean {
   return entitlements.maxPublishedPages === null || publishedCount < entitlements.maxPublishedPages;
 }
 
-/** Uuden sivun oletuspohja: Basicissa portfolio, koska oletuslanderia ei voisi julkaista. */
-export function defaultTemplateIdFor(entitlements: Entitlements, preferred: string): string {
-  return isTemplateAllowed(entitlements, preferred) ? preferred : "portfolio";
-}
-
-/** Sallitut pohjat clientille serialisoitavassa muodossa; null = kaikki. */
-export function allowedTemplateList(entitlements: Entitlements): string[] | null {
-  return entitlements.allowedTemplateIds === "all" ? null : [...entitlements.allowedTemplateIds];
-}
-
-export type PublishBlock = "PAYMENT_REQUIRED" | "UPGRADE_REQUIRED" | "PAGE_LIMIT";
+export type PublishBlock = "PAYMENT_REQUIRED" | "PAGE_LIMIT";
 
 export const PUBLISH_BLOCK_MESSAGES: Record<PublishBlock, string> = {
   PAYMENT_REQUIRED: "Sivuston julkaisu vaatii tilauksen.",
-  UPGRADE_REQUIRED: "Tämä pohja sisältyy Rascal-pakettiin. Varaa demo, niin kerromme lisää.",
   PAGE_LIMIT: "Pakettisi julkaistujen sivujen enimmäismäärä on täynnä.",
 };
 
@@ -147,12 +120,10 @@ export const PUBLISH_BLOCK_MESSAGES: Record<PublishBlock, string> = {
  */
 export function publishBlockReason(input: {
   entitlements: Entitlements;
-  templateId: string | null;
   publishedCount: number;
 }): PublishBlock | null {
-  const { entitlements, templateId, publishedCount } = input;
+  const { entitlements, publishedCount } = input;
   if (!entitlements.canPublish) return "PAYMENT_REQUIRED";
-  if (templateId && !isTemplateAllowed(entitlements, templateId)) return "UPGRADE_REQUIRED";
   if (!canPublishAnotherPage(entitlements, publishedCount)) return "PAGE_LIMIT";
   return null;
 }

@@ -8,7 +8,7 @@ import type { TemplateConfig } from '@/src/lib/templates';
 import { getActiveOrgMember } from '@/src/lib/active-org';
 import { pageHasUnpublishedChanges } from '@/src/lib/draft-publish';
 import { checkPagePublish } from '@/src/lib/site-plan-server';
-import { publishBlockError, templateIdOf, type PublishErrorResult } from './utils/publish-gate';
+import { publishBlockError, type PublishErrorResult } from './utils/publish-gate';
 
 type PageContent = TemplateConfig | Record<string, unknown>;
 
@@ -132,7 +132,7 @@ export async function publishPage(
   // Maksumuuri vain kun sivu siirtyy julkaistuksi: jo julkaistun sivun
   // muutokset saa aina viedä liveksi (RAS-1169).
   if (!page?.published) {
-    const check = await checkPagePublish({ siteId, orgId, pageSlug, templateId: templateIdOf(content) });
+    const check = await checkPagePublish({ siteId, orgId, pageSlug });
     if (!check.ok) return publishBlockError(check.code);
   }
 

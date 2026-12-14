@@ -1,6 +1,5 @@
 "use client";
 
-import { RASCAL_SITE_URL } from "@/src/lib/links";
 import { TEMPLATES, getTemplateById } from "@/src/lib/templates";
 import {
   Select,
@@ -13,19 +12,13 @@ import {
 interface TemplateSelectorProps {
   currentTemplateId: string;
   onTemplateChange: (templateId: string) => void;
-  /** Paketin sallimat pohjat; null = kaikki. Muut näytetään lukittuina. */
-  allowedTemplateIds?: string[] | null;
 }
-
 
 export default function TemplateSelector({
   currentTemplateId,
   onTemplateChange,
-  allowedTemplateIds = null,
 }: TemplateSelectorProps) {
   const currentTemplate = getTemplateById(currentTemplateId);
-  const isLocked = (id: string) => allowedTemplateIds !== null && !allowedTemplateIds.includes(id);
-  const hasLocked = TEMPLATES.some((t) => isLocked(t.id));
 
   return (
     <div className="rounded-lg border border-border p-4 bg-muted">
@@ -39,8 +32,8 @@ export default function TemplateSelector({
         </SelectTrigger>
         <SelectContent>
           {TEMPLATES.map((template) => (
-            <SelectItem key={template.id} value={template.id} disabled={isLocked(template.id)}>
-              {isLocked(template.id) ? `🔒 ${template.name} · Rascal` : template.name}
+            <SelectItem key={template.id} value={template.id}>
+              {template.name}
             </SelectItem>
           ))}
         </SelectContent>
@@ -48,14 +41,6 @@ export default function TemplateSelector({
       {currentTemplate && (
         <p className="mt-2 text-xs text-muted-foreground">
           {currentTemplate.description}
-        </p>
-      )}
-      {hasLocked && (
-        <p className="mt-3 text-xs text-muted-foreground">
-          🔒 Landerit sisältyvät Rascal-pakettiin.{" "}
-          <a href={RASCAL_SITE_URL} target="_blank" rel="noreferrer" className="font-medium text-foreground underline underline-offset-2">
-            Varaa demo
-          </a>
         </p>
       )}
     </div>

@@ -149,22 +149,27 @@ const AUDIENCES: Item[] = [
   },
   {
     title: "Markkinointitoimistot",
-    body: "Personoi olemassa oleva sivusto – omasi tai asiakkaasi – kampanjoille ilman uudelleenrakennusta. Jaa esikatselu hyväksyttäväksi ja raportoi konversiot.",
+    body: "Personoi Rascal AI:n paketilla olemassa oleva sivusto – omasi tai asiakkaasi – kampanjoille ilman uudelleenrakennusta. Jaa esikatselu hyväksyttäväksi ja raportoi konversiot.",
   },
 ];
 
 const FAQ = [
+  {
+    q: "Mitä Rascal Pages maksaa?",
+    a: "Rakennat sivuston ilmaiseksi ja maksat vasta julkaisusta: 19 €/kk tai 190 €/v per sivusto (alv 0). Hintaan kuuluvat kaikki pohjat, oma domain ja viisi julkaistua sivua sekä blogi. Sivuston alakulmassa näkyy merkintä Tehty Rascal Pagesilla. Rascal AI:n paketeissa (Lite ja Rascal AI) saat lisäksi personoinnin, A/B-testauksen ja enemmän sivuja ilman merkintää.",
+    pricingLink: true,
+  },
   {
     q: "Tarvitsenko koodaustaitoja?",
     a: "Et tarvitse. Sivut tehdään editorissa raahaamalla ja kirjoittamalla. Koodia tarvitaan vain, jos personoit muulla työkalulla tehtyä sivustoa: silloin sivulle lisätään yksi skriptirivi.",
   },
   {
     q: "Pitääkö sivuston olla tehty Rascal Pagesilla, jotta voin personoida sen?",
-    a: "Ei tarvitse. Personointi toimii myös nykyisellä sivustollasi. Valitset muutettavat tekstit, kuvat ja linkit editorissa, joka näyttää sivustosi sellaisena kuin se on.",
+    a: "Ei tarvitse. Personointi sisältyy Rascal AI:n paketteihin, ja se toimii myös nykyisellä sivustollasi. Valitset muutettavat tekstit, kuvat ja linkit editorissa, joka näyttää sivustosi sellaisena kuin se on.",
   },
   {
     q: "Voinko käyttää omaa verkko-osoitettani?",
-    a: "Voit. Sivu julkaistaan heti rascalpages.fi-alidomainissa, ja oman domainin liität asetuksista. Saat tarvittavan DNS-tietueen ja näet, milloin domain on aktiivinen.",
+    a: "Voit. Kun julkaiset sivuston, se on heti rascalpages.fi-alidomainissa, ja oman domainin liität asetuksista. Saat tarvittavan DNS-tietueen ja näet, milloin domain on aktiivinen.",
   },
   {
     q: "Tarvitsenko Rascal AI:n tai Rascal CRM:n?",
@@ -351,6 +356,13 @@ export default async function Home() {
                 skriptirivi, klikkaa muutettavaa tekstiä, kuvaa tai linkkiä ja
                 kirjoita sille uusi versio. Kävijä näkee oikean version heti,
                 ilman välähdystä.
+              </p>
+              <p className={`${styles.body} mt-5`}>
+                Personointi ja A/B-testaus sisältyvät{" "}
+                <a href={PRICING_URL} className={styles.link}>
+                  Rascal AI:n paketteihin
+                </a>
+                .
               </p>
               <div className="mt-10">
                 <VariantArt />

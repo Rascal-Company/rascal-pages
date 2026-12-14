@@ -2,15 +2,11 @@ import { describe, expect, it } from "vitest";
 import {
   DRAFT_SITE_LIMIT,
   hasFreeRascalSlot,
-  allowedTemplateList,
-  defaultTemplateIdFor,
   canCreateDraftSite,
   publishBlockReason,
   BASIC_PAGE_LIMIT,
-  BASIC_TEMPLATE_IDS,
   PAST_DUE_GRACE_DAYS,
   canPublishAnotherPage,
-  isTemplateAllowed,
   rascalQuotaFromProduct,
   resolveEntitlements,
   type RascalPagesQuota,
@@ -99,18 +95,16 @@ describe("resolveEntitlements: julkaisuoikeus", () => {
 });
 
 describe("resolveEntitlements: ominaisuudet", () => {
-  it("Basic: vain portfolio-pohjat, 5 sivua, badge, ei overlayta", () => {
+  it("Basic: 5 sivua, badge, ei overlayta", () => {
     const e = resolveEntitlements({ sitePlan: plan({ tier: "basic", billingStatus: "active" }), rascal: null, now: NOW });
-    expect(e.allowedTemplateIds).toBe(BASIC_TEMPLATE_IDS);
     expect(e.maxPublishedPages).toBe(BASIC_PAGE_LIMIT);
     expect(e.overlays).toBe(false);
     expect(e.showBadge).toBe(true);
     expect(e.customDomain).toBe(true);
   });
 
-  it("Rascal 480: kaikki pohjat, 25 sivua, ei badgea", () => {
+  it("Rascal 480: 25 sivua, ei badgea", () => {
     const e = resolveEntitlements({ sitePlan: plan({ tier: "rascal" }), rascal: RASCAL_480, now: NOW });
-    expect(e.allowedTemplateIds).toBe("all");
     expect(e.maxPublishedPages).toBe(25);
     expect(e.overlays).toBe(true);
     expect(e.showBadge).toBe(false);
@@ -128,32 +122,14 @@ describe("resolveEntitlements: ominaisuudet", () => {
       now: NOW,
     });
     expect(e.canPublish).toBe(true);
-    expect(e.allowedTemplateIds).toBe("all");
     expect(e.overlays).toBe(true);
     expect(e.maxPublishedPages).toBe(25);
   });
 
-  it("luonnoksella ei omaa domainia, mutta pohjat näkyvät orgin paketin mukaan", () => {
+  it("luonnoksella ei omaa domainia, mutta personointi tulee orgin paketista", () => {
     const e = resolveEntitlements({ sitePlan: plan(), rascal: RASCAL_480, now: NOW });
     expect(e.customDomain).toBe(false);
-    expect(e.allowedTemplateIds).toBe("all");
-  });
-});
-
-describe("isTemplateAllowed", () => {
-  const basic = resolveEntitlements({ sitePlan: plan(), rascal: null, now: NOW });
-  const rascal = resolveEntitlements({ sitePlan: plan({ tier: "rascal" }), rascal: RASCAL_480, now: NOW });
-
-  it.each(["portfolio", "personal", "personal-brand", "blank"])("Basic sallii %s", (id) => {
-    expect(isTemplateAllowed(basic, id)).toBe(true);
-  });
-
-  it.each(["lead-magnet", "waitlist", "saas-modern", "vsl", "mobile-app"])("Basic lukitsee landerin %s", (id) => {
-    expect(isTemplateAllowed(basic, id)).toBe(false);
-  });
-
-  it("Rascal sallii landerit", () => {
-    expect(isTemplateAllowed(rascal, "lead-magnet")).toBe(true);
+    expect(e.overlays).toBe(true);
   });
 });
 
@@ -177,20 +153,16 @@ describe("publishBlockReason", () => {
   const rascal = resolveEntitlements({ sitePlan: plan({ tier: "rascal" }), rascal: RASCAL_480, now: NOW });
 
   it("luonnos vaatii maksun", () => {
-    expect(publishBlockReason({ entitlements: draft, templateId: "portfolio", publishedCount: 0 })).toBe("PAYMENT_REQUIRED");
-  });
-
-  it("Basic ei julkaise landeria", () => {
-    expect(publishBlockReason({ entitlements: basic, templateId: "lead-magnet", publishedCount: 0 })).toBe("UPGRADE_REQUIRED");
+    expect(publishBlockReason({ entitlements: draft, publishedCount: 0 })).toBe("PAYMENT_REQUIRED");
   });
 
   it("Basic-sivuraja", () => {
-    expect(publishBlockReason({ entitlements: basic, templateId: "portfolio", publishedCount: BASIC_PAGE_LIMIT })).toBe("PAGE_LIMIT");
+    expect(publishBlockReason({ entitlements: basic, publishedCount: BASIC_PAGE_LIMIT })).toBe("PAGE_LIMIT");
   });
 
-  it("sallii kun kaikki kunnossa, myös ilman templateId:tä", () => {
-    expect(publishBlockReason({ entitlements: basic, templateId: null, publishedCount: 0 })).toBeNull();
-    expect(publishBlockReason({ entitlements: rascal, templateId: "lead-magnet", publishedCount: 10 })).toBeNull();
+  it("sallii kun kaikki kunnossa", () => {
+    expect(publishBlockReason({ entitlements: basic, publishedCount: 0 })).toBeNull();
+    expect(publishBlockReason({ entitlements: rascal, publishedCount: 10 })).toBeNull();
   });
 });
 
@@ -198,24 +170,6 @@ describe("canCreateDraftSite", () => {
   it("sallii rajaan asti", () => {
     expect(canCreateDraftSite(DRAFT_SITE_LIMIT - 1)).toBe(true);
     expect(canCreateDraftSite(DRAFT_SITE_LIMIT)).toBe(false);
-  });
-});
-
-describe("defaultTemplateIdFor / allowedTemplateList", () => {
-  const basic = resolveEntitlements({ sitePlan: plan(), rascal: null, now: NOW });
-  const rascal = resolveEntitlements({ sitePlan: plan({ tier: "rascal" }), rascal: RASCAL_480, now: NOW });
-
-  it("Basicin oletuspohja on portfolio", () => {
-    expect(defaultTemplateIdFor(basic, "saas-modern")).toBe("portfolio");
-  });
-
-  it("Rascal pitää toivotun oletuspohjan", () => {
-    expect(defaultTemplateIdFor(rascal, "saas-modern")).toBe("saas-modern");
-  });
-
-  it("lista: null kun kaikki sallittu", () => {
-    expect(allowedTemplateList(rascal)).toBeNull();
-    expect(allowedTemplateList(basic)).toEqual([...BASIC_TEMPLATE_IDS]);
   });
 });
 
