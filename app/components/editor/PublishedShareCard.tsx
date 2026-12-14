@@ -30,14 +30,9 @@ export default function PublishedShareCard({ siteUrl, onClose }: { siteUrl: stri
     >
       <div className="flex items-start justify-between gap-3">
         <p className="text-sm font-semibold text-foreground">Sivu on julkaistu 🎉</p>
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Sulje"
-          className="-m-1 rounded p-1 text-muted-foreground hover:text-foreground"
-        >
-          <X className="h-4 w-4" />
-        </button>
+        <Button variant="ghost" size="icon-sm" onClick={onClose} aria-label="Sulje" className="-m-1">
+          <X />
+        </Button>
       </div>
       <p className="mt-1 text-sm text-muted-foreground">
         Kerro siitä somessa: Rascal AI kirjoittaa postauksen ja julkaisee sen kanaviisi.

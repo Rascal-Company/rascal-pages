@@ -1,5 +1,6 @@
 "use client";
 
+import { RASCAL_SITE_URL } from "@/src/lib/links";
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -188,7 +189,7 @@ export default function PagesClient({
                 {TEMPLATES.some((t) => isLocked(t.id)) && (
                   <p className="mt-1 text-xs text-brand-dark/60">
                     🔒 Landerit sisältyvät Rascal-pakettiin.{" "}
-                    <a href="https://www.rascal.fi" target="_blank" rel="noreferrer" className="font-medium underline underline-offset-2">
+                    <a href={RASCAL_SITE_URL} target="_blank" rel="noreferrer" className="font-medium underline underline-offset-2">
                       Varaa demo
                     </a>
                   </p>

@@ -14,6 +14,7 @@ import type {
   ThemeConfig,
 } from "./templates";
 import type { SiteNavLink } from "./site-nav";
+import { isSiteDomain } from "./domains";
 
 export type SiteRecord = {
   id: string;
@@ -113,12 +114,15 @@ export async function getPublishedPageBySlug(
  * Look up a site by its subdomain or custom domain.
  */
 export async function getSiteByDomain(domain: string): Promise<SiteRecord | null> {
+  // Arvo tulee Host-otsakkeesta, joten muoto tarkistetaan (RAS-235).
+  const name = domain.toLowerCase();
+  if (!isSiteDomain(name)) return null;
+
+  // Alidomainissa ei ole pistettä ja omassa domainissa on aina.
+  const column = name.includes(".") ? "custom_domain" : "subdomain";
   const supabase = await createClient();
-  const { data } = await supabase
-    .from("sites")
-    .select("*")
-    .or(`subdomain.eq.${domain},custom_domain.eq.${domain}`)
-    .maybeSingle();
+  const { data, error } = await supabase.from("sites").select("*").eq(column, name).maybeSingle();
+  if (error) console.error("Sivuston haku epäonnistui:", error.message);
 
   return (data as SiteRecord | null) ?? null;
 }

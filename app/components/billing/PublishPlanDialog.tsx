@@ -1,5 +1,6 @@
 "use client";
 
+import { RASCAL_SITE_URL } from "@/src/lib/links";
 import { useState } from "react";
 import { Button } from "@/app/components/ui/button";
 import {
@@ -84,7 +85,7 @@ export default function PublishPlanDialog({
         )}
         <p className="text-xs text-muted-foreground">
           Landerit ja personointi sisältyvät Rascal-pakettiin.{" "}
-          <a href="https://www.rascal.fi" target="_blank" rel="noreferrer" className="underline underline-offset-2">
+          <a href={RASCAL_SITE_URL} target="_blank" rel="noreferrer" className="underline underline-offset-2">
             Varaa demo
           </a>
         </p>

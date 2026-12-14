@@ -1,5 +1,6 @@
 "use client";
 
+import { RASCAL_SITE_URL } from "@/src/lib/links";
 import { TEMPLATES, getTemplateById } from "@/src/lib/templates";
 import {
   Select,
@@ -16,7 +17,6 @@ interface TemplateSelectorProps {
   allowedTemplateIds?: string[] | null;
 }
 
-const DEMO_URL = "https://www.rascal.fi";
 
 export default function TemplateSelector({
   currentTemplateId,
@@ -53,7 +53,7 @@ export default function TemplateSelector({
       {hasLocked && (
         <p className="mt-3 text-xs text-muted-foreground">
           🔒 Landerit sisältyvät Rascal-pakettiin.{" "}
-          <a href={DEMO_URL} target="_blank" rel="noreferrer" className="font-medium text-foreground underline underline-offset-2">
+          <a href={RASCAL_SITE_URL} target="_blank" rel="noreferrer" className="font-medium text-foreground underline underline-offset-2">
             Varaa demo
           </a>
         </p>

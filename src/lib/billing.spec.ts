@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
   billingStatusFromStripe,
+  hasLiveSubscription,
+  subscriptionSyncDecision,
+  type StoredSitePlan,
   sitePlanLabel,
   parseBillingInterval,
   sitePlanFromSubscription,
@@ -104,5 +107,34 @@ describe("sitePlanLabel", () => {
     ["basic", "none", "Basic, maksu kesken"],
   ] as const)("%s/%s → %s", (tier, status, label) => {
     expect(sitePlanLabel(tier, status)).toBe(label);
+  });
+});
+
+describe("subscriptionSyncDecision", () => {
+  const stored = (overrides: Partial<StoredSitePlan> = {}): StoredSitePlan => ({
+    tier: "basic",
+    billing_status: "active",
+    stripe_subscription_id: "sub_1",
+    ...overrides,
+  });
+
+  it.each([
+    ["ensimmäinen tilaus", null, "sub_1", "active", "apply"],
+    ["sama tilaus päättyy", stored(), "sub_1", "canceled", "apply"],
+    ["vanhan tilauksen peruutus ei piilota maksettua sivustoa", stored({ stripe_subscription_id: "sub_2" }), "sub_1", "canceled", "ignore"],
+    ["kesken jäänyt toinen maksu ei vaikuta", stored(), "sub_2", "incomplete", "ignore"],
+    ["toinen voimassa oleva tilaus", stored(), "sub_2", "active", "duplicate"],
+    ["uusi tilaus peruutetun tilalle", stored({ billing_status: "canceled" }), "sub_2", "active", "apply"],
+    ["Rascal-paikka ei piiloudu", stored({ tier: "rascal", billing_status: "none" }), "sub_1", "canceled", "ignore"],
+    ["pysyvästi ilmainen ei piiloudu", stored({ billing_status: "comped", stripe_subscription_id: null }), "sub_1", "incomplete_expired", "ignore"],
+  ] as const)("%s", (_name, plan, subscriptionId, status, expected) => {
+    expect(subscriptionSyncDecision(plan, { subscriptionId, status })).toBe(expected);
+  });
+
+  it("laskutettava tilaus tunnistetaan myös maksuhäiriössä", () => {
+    expect(hasLiveSubscription(stored({ billing_status: "past_due" }))).toBe(true);
+    expect(hasLiveSubscription(stored({ billing_status: "canceled" }))).toBe(false);
+    expect(hasLiveSubscription(stored({ billing_status: "comped", stripe_subscription_id: null }))).toBe(false);
+    expect(hasLiveSubscription(null)).toBe(false);
   });
 });

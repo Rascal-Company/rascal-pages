@@ -3,7 +3,13 @@ import type Stripe from "stripe";
 import { createAdminClient } from "@/src/utils/supabase/admin";
 import { isValidUuid } from "@/src/lib/types";
 import { getStripe, stripeId, subscriptionPeriodEnd } from "@/src/lib/stripe";
-import { sitePlanFromSubscription } from "@/src/lib/billing";
+import {
+  billingStatusFromStripe,
+  sitePlanFromSubscription,
+  subscriptionSyncDecision,
+  type StoredSitePlan,
+} from "@/src/lib/billing";
+import { sendAlert } from "@/src/lib/alert";
 
 /**
  * Stripe-webhook (RAS-1170): pitää site_plans-rivin tilauksen tilassa.
@@ -20,11 +26,31 @@ async function syncSubscription(stripe: Stripe, subscriptionId: string): Promise
   }
 
   const admin = createAdminClient();
-  const { data: existing } = await admin
+  const { data: site, error: siteError } = await admin.from("sites").select("id").eq("id", siteId).maybeSingle();
+  if (siteError) throw siteError;
+  if (!site) {
+    // Sivusto on poistettu. Voimassa oleva tilaus laskuttaisi silti asiakasta.
+    if (billingStatusFromStripe(subscription.status) === "active") {
+      await sendAlert("stripe: tilaus ilman sivustoa", "Poistetulla sivustolla on voimassa oleva tilaus", subscription.id);
+    }
+    return;
+  }
+
+  const { data: existing, error: planError } = await admin
     .from("site_plans")
-    .select("past_due_since")
+    .select("tier, billing_status, stripe_subscription_id, past_due_since")
     .eq("site_id", siteId)
     .maybeSingle();
+  if (planError) throw planError;
+
+  const decision = subscriptionSyncDecision(existing as StoredSitePlan | null, {
+    subscriptionId: subscription.id,
+    status: subscription.status,
+  });
+  if (decision === "duplicate") {
+    await sendAlert("stripe: kaksi tilausta", `Sivustolla ${siteId} on jo voimassa oleva tilaus`, subscription.id);
+  }
+  if (decision !== "apply") return;
 
   const update = sitePlanFromSubscription({
     status: subscription.status,
@@ -81,6 +107,7 @@ export async function POST(req: NextRequest) {
   } catch (error) {
     // 500 → Stripe yrittää uudelleen.
     console.error("Stripe-tilauksen synkkaus epäonnistui:", event.type, error);
+    await sendAlert("stripe: synkkaus", error, event.type);
     return NextResponse.json({ error: "Synkkaus epäonnistui." }, { status: 500 });
   }
   return NextResponse.json({ received: true });

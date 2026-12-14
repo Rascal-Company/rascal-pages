@@ -6,6 +6,14 @@ import CampaignDemo from "./_components/CampaignDemo";
 import TrialLink from "./_components/TrialLink";
 import WaitlistForm from "./_components/WaitlistForm";
 import styles from "./home.module.css";
+import {
+  CONTACT_EMAIL,
+  CONTACT_URL,
+  PRICING_URL,
+  RASCAL_SITE_URL,
+  SERVICE_PRIVACY_URL,
+  TERMS_URL,
+} from "@/src/lib/links";
 
 // Jonon pituus päivittyy etusivulle viiden minuutin välein.
 export const revalidate = 300;
@@ -25,9 +33,6 @@ export const metadata: Metadata = {
     type: "website",
   },
 };
-
-const PRICING_URL = "https://www.rascal.fi/hinnat";
-const CONTACT_URL = "mailto:info@rascal.fi";
 
 type Item = { title: string; body: string };
 
@@ -470,8 +475,10 @@ export default async function Home() {
           <p>© {new Date().getFullYear()} Rascal Pages on osa Rascal-tuoteperhettä.</p>
           <nav aria-label="Alavalikko" className="flex flex-wrap gap-x-6 gap-y-2">
             <a href={PRICING_URL} className="hover:text-[color:var(--ink)]">Hinnat</a>
-            <a href="https://www.rascal.fi" className="hover:text-[color:var(--ink)]">Rascal AI</a>
-            <a href={CONTACT_URL} className="hover:text-[color:var(--ink)]">info@rascal.fi</a>
+            <a href={RASCAL_SITE_URL} className="hover:text-[color:var(--ink)]">Rascal AI</a>
+            <a href={SERVICE_PRIVACY_URL} className="hover:text-[color:var(--ink)]">Tietosuoja</a>
+            <a href={TERMS_URL} className="hover:text-[color:var(--ink)]">Käyttöehdot</a>
+            <a href={CONTACT_URL} className="hover:text-[color:var(--ink)]">{CONTACT_EMAIL}</a>
           </nav>
         </div>
       </footer>

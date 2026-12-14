@@ -25,3 +25,10 @@ export function hostToSiteDomain(host: string, rootDomain: string): string {
 
   return withoutPort;
 }
+
+const SITE_DOMAIN = /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)*$/;
+
+/** Kelpaako arvo alidomainiksi tai domainiksi (pienet kirjaimet, ei kyselyn erikoismerkkejä). */
+export function isSiteDomain(value: string): boolean {
+  return value.length <= 253 && SITE_DOMAIN.test(value);
+}

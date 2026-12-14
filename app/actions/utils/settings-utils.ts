@@ -1,7 +1,8 @@
-type AnalyticsSettings = {
+type SiteSettings = {
   googleTagManagerId?: string;
   googleAnalyticsId?: string;
   metaPixelId?: string;
+  privacyPolicyUrl?: string;
 };
 
 /**
@@ -10,7 +11,7 @@ type AnalyticsSettings = {
  */
 export function mergeSettings(
   currentSettings: Record<string, unknown>,
-  newSettings: AnalyticsSettings,
+  newSettings: SiteSettings,
 ): Record<string, unknown> {
   return {
     ...currentSettings,

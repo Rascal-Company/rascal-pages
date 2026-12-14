@@ -1,3 +1,5 @@
+import { RASCAL_SITE_URL } from "@/src/lib/links";
+
 /**
  * Lukittu "Vie kontaktit CRM:ään" -kytkin organisaatioille ilman Rascal CRM:ää
  * (RAS-1172): näyttää mitä CRM:llä saisi, kokeilukehotteen kera.
@@ -18,7 +20,7 @@ export default function CrmUpsell() {
         Rascal CRM:n kanssa liidit tallentuvat suoraan myyntiin valitsemallasi tagilla, ja CRM:n
         automaatiot käynnistyvät.{" "}
         <a
-          href="https://www.rascal.fi"
+          href={RASCAL_SITE_URL}
           target="_blank"
           rel="noreferrer"
           className="font-medium text-foreground underline underline-offset-2"

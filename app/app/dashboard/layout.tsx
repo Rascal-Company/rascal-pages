@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { createClient } from "@/src/utils/supabase/server";
 import { NoAccessPage } from "@/src/components/NoAccessPage";
-import { PAGES_PRODUCT_SLUG, productAccess, type OrgProductRow } from "@/src/lib/product-access";
+import { PAGES_PRODUCT_SLUG, productAccess, selfServeAccess, type OrgProductRow } from "@/src/lib/product-access";
 import { getActiveOrgMember } from "@/src/lib/active-org";
 import { getBrandContext, type BrandOption } from "@/app/actions/brand";
 
@@ -28,7 +28,12 @@ export default async function DashboardLayout({ children }: { children: ReactNod
   }
 
   const access = productAccess(data as OrgProductRow[], PAGES_PRODUCT_SLUG);
-  if (!access.hasAccess) {
+  const selfServe = selfServeAccess(
+    data as OrgProductRow[],
+    PAGES_PRODUCT_SLUG,
+    process.env.PAGES_SELF_SERVE === "true",
+  );
+  if (!access.hasAccess && !selfServe) {
     const switchableBrands = await brandsWithPages(supabase, orgMember.org_id);
     return <NoAccessPage trialExpired={access.trialExpired} switchableBrands={switchableBrands} />;
   }

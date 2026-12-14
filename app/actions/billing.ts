@@ -6,7 +6,10 @@ import { createAdminClient } from "@/src/utils/supabase/admin";
 import { getAppUrl } from "@/app/lib/navigation";
 import { hasFreeRascalSlot } from "@/src/lib/entitlements";
 import { loadOrgRascalQuota } from "@/src/lib/site-plan-server";
-import { parseBillingInterval, stripePriceId } from "@/src/lib/billing";
+import { hasLiveSubscription, parseBillingInterval, stripePriceId } from "@/src/lib/billing";
+import { getActiveOrgMember } from "@/src/lib/active-org";
+import { CONTACT_EMAIL } from "@/src/lib/links";
+import { loadSiteBilling } from "@/src/lib/site-subscription";
 import { getStripe } from "@/src/lib/stripe";
 import { normalizeEmail } from "@/src/lib/waitlist";
 
@@ -30,11 +33,7 @@ async function ownerOfSite(siteId: string): Promise<Owner | null> {
   } = await supabase.auth.getUser();
   if (!user) return null;
 
-  const { data: member } = await supabase
-    .from("org_members")
-    .select("org_id")
-    .eq("auth_user_id", user.id)
-    .maybeSingle();
+  const member = await getActiveOrgMember(supabase, user.id);
   if (!member) return null;
 
   const { data: site } = await supabase
@@ -43,7 +42,7 @@ async function ownerOfSite(siteId: string): Promise<Owner | null> {
     .eq("id", siteId)
     .eq("user_id", member.org_id)
     .maybeSingle();
-  return site ? { orgId: member.org_id as string, email: user.email ?? null } : null;
+  return site ? { orgId: member.org_id, email: user.email ?? null } : null;
 }
 
 async function orgSiteIds(orgId: string): Promise<string[]> {
@@ -93,6 +92,16 @@ export async function startPublishFlow(siteId: string, intervalInput: string): P
   if (!owner) return { status: "error", error: "Sivustoa ei löydy tai sinulla ei ole oikeuksia." };
 
   try {
+    // 0. Sivustolla on jo tilaus: uutta ei avata. Maksuhäiriö hoidetaan portaalissa.
+    const billing = await loadSiteBilling(siteId);
+    if (hasLiveSubscription(billing)) {
+      if (billing?.billing_status === "active") return { status: "activated" };
+      const portal = await openBillingPortal(siteId);
+      return portal.url
+        ? { status: "checkout", url: portal.url }
+        : { status: "error", error: portal.error ?? "Laskutusportaalin avaus epäonnistui." };
+    }
+
     const siteIds = await orgSiteIds(owner.orgId);
 
     // 1. Rascal-paketin sisältyvä paikka, jos vapaana.
@@ -112,7 +121,7 @@ export async function startPublishFlow(siteId: string, intervalInput: string): P
     // 2. Stripe Checkout.
     const interval = parseBillingInterval(intervalInput);
     const price = interval ? stripePriceId(interval, process.env) : null;
-    if (!price) return { status: "error", error: "Maksaminen ei ole vielä käytössä. Ota yhteyttä info@rascal.fi." };
+    if (!price) return { status: "error", error: `Maksaminen ei ole vielä käytössä. Ota yhteyttä ${CONTACT_EMAIL}.` };
 
     const customer = await existingCustomerId(siteIds);
     const coupon = process.env.STRIPE_FOUNDING_COUPON_ID;
@@ -147,15 +156,9 @@ export async function openBillingPortal(siteId: string): Promise<{ url?: string;
   const owner = await ownerOfSite(siteId);
   if (!owner) return { error: "Sivustoa ei löydy tai sinulla ei ole oikeuksia." };
 
-  const { data } = await createAdminClient()
-    .from("site_plans")
-    .select("stripe_customer_id")
-    .eq("site_id", siteId)
-    .maybeSingle();
-  const customer = data?.stripe_customer_id as string | null | undefined;
-  if (!customer) return { error: "Sivustolla ei ole tilausta." };
-
   try {
+    const customer = (await loadSiteBilling(siteId))?.stripe_customer_id;
+    if (!customer) return { error: "Sivustolla ei ole tilausta." };
     const portal = await getStripe().billingPortal.sessions.create({
       customer,
       return_url: getAppUrl(`/dashboard/${siteId}/settings`),
