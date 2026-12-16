@@ -9,6 +9,7 @@ import { loadOrgRascalQuota } from "@/src/lib/site-plan-server";
 import { hasLiveSubscription, parseBillingInterval, stripePriceId } from "@/src/lib/billing";
 import { getActiveOrgMember } from "@/src/lib/active-org";
 import { CONTACT_EMAIL } from "@/src/lib/links";
+import { settleEarlierCheckouts } from "@/src/lib/site-checkout";
 import { loadSiteBilling } from "@/src/lib/site-subscription";
 import { getStripe } from "@/src/lib/stripe";
 import { normalizeEmail } from "@/src/lib/waitlist";
@@ -24,7 +25,11 @@ export type PublishFlowResult =
   | { status: "checkout"; url: string }
   | { status: "error"; error: string };
 
-type Owner = { orgId: string; email: string | null };
+type Owner = { orgId: string; email: string | null; canManageBilling: boolean };
+
+/** Ostaminen ja laskutusportaali sitovat organisaation rahaa. */
+const BILLING_ROLES: ReadonlySet<string> = new Set(["owner", "admin"]);
+const BILLING_ROLE_ERROR = "Vain organisaation omistaja tai ylläpitäjä voi hallita tilausta.";
 
 async function ownerOfSite(siteId: string): Promise<Owner | null> {
   const supabase = await createClient();
@@ -42,7 +47,12 @@ async function ownerOfSite(siteId: string): Promise<Owner | null> {
     .eq("id", siteId)
     .eq("user_id", member.org_id)
     .maybeSingle();
-  return site ? { orgId: member.org_id, email: user.email ?? null } : null;
+  if (!site) return null;
+  return {
+    orgId: member.org_id,
+    email: user.email ?? null,
+    canManageBilling: BILLING_ROLES.has(member.role ?? ""),
+  };
 }
 
 async function orgSiteIds(orgId: string): Promise<string[]> {
@@ -119,9 +129,15 @@ export async function startPublishFlow(siteId: string, intervalInput: string): P
     }
 
     // 2. Stripe Checkout.
+    if (!owner.canManageBilling) return { status: "error", error: BILLING_ROLE_ERROR };
     const interval = parseBillingInterval(intervalInput);
     const price = interval ? stripePriceId(interval, process.env) : null;
     if (!price) return { status: "error", error: `Maksaminen ei ole vielä käytössä. Ota yhteyttä ${CONTACT_EMAIL}.` };
+
+    const stripe = getStripe();
+    if ((await settleEarlierCheckouts(stripe, siteId, new Date())) === "already_paid") {
+      return { status: "error", error: "Maksu on jo vastaanotettu. Päivitä sivu hetken päästä." };
+    }
 
     const customer = await existingCustomerId(siteIds);
     const coupon = process.env.STRIPE_FOUNDING_COUPON_ID;
@@ -129,7 +145,7 @@ export async function startPublishFlow(siteId: string, intervalInput: string): P
     const metadata = { site_id: siteId, org_id: owner.orgId };
     const returnUrl = getAppUrl(`/dashboard/${siteId}`);
 
-    const session = await getStripe().checkout.sessions.create({
+    const session = await stripe.checkout.sessions.create({
       mode: "subscription",
       line_items: [{ price, quantity: 1 }],
       client_reference_id: siteId,
@@ -155,6 +171,7 @@ export async function startPublishFlow(siteId: string, intervalInput: string): P
 export async function openBillingPortal(siteId: string): Promise<{ url?: string; error?: string }> {
   const owner = await ownerOfSite(siteId);
   if (!owner) return { error: "Sivustoa ei löydy tai sinulla ei ole oikeuksia." };
+  if (!owner.canManageBilling) return { error: BILLING_ROLE_ERROR };
 
   try {
     const customer = (await loadSiteBilling(siteId))?.stripe_customer_id;
