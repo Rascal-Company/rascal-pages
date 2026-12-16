@@ -17,6 +17,7 @@ import Link from "next/link";
 import type { SiteId } from "@/src/lib/types";
 import { Button } from "@/app/components/ui/button";
 import { openBillingPortal } from "@/app/actions/billing";
+import type { SitePlanSummary } from "@/src/lib/billing";
 import PublishPlanDialog from "@/app/components/billing/PublishPlanDialog";
 
 type SectionId = "general" | "plan" | "domain" | "analytics" | "apikeys" | "blog";
@@ -29,12 +30,6 @@ const SECTIONS: { id: SectionId; label: string }[] = [
   { id: "apikeys", label: "API-avaimet" },
   { id: "blog", label: "Blogi" },
 ];
-
-type SitePlanSummary = {
-  label: string;
-  hasSubscription: boolean;
-  currentPeriodEnd: string | null;
-};
 
 interface SettingsClientProps {
   plan: SitePlanSummary;
@@ -180,21 +175,24 @@ function PlanSection({
 
   return (
     <SectionCard title="Tilaus" description="Sivuston paketti ja laskutus.">
-      <p className="text-sm font-medium text-brand-dark">{plan.label}</p>
-      {plan.currentPeriodEnd && (
-        <p className="mt-1 text-sm text-brand-dark/60">
-          Nykyinen jakso päättyy {new Date(plan.currentPeriodEnd).toLocaleDateString("fi-FI")}.
+      <p className="text-sm font-medium text-brand-dark">{plan.title}</p>
+      {plan.price && <p className="mt-1 text-sm text-brand-dark">{plan.price}</p>}
+      {plan.detail && <p className="mt-1 text-sm text-brand-dark/60">{plan.detail}</p>}
+      {(plan.canBuy || plan.canOpenPortal) && (
+        <div className="mt-4 flex flex-wrap gap-2">
+          {plan.canBuy && <Button onClick={() => setDialogOpen(true)}>Julkaise sivusto</Button>}
+          {plan.canOpenPortal && (
+            <Button variant={plan.canBuy ? "outline" : "default"} onClick={openPortal} disabled={opening}>
+              {opening ? "Avataan…" : plan.canBuy ? "Vanhat laskut" : "Laskut, kortti ja peruutus"}
+            </Button>
+          )}
+        </div>
+      )}
+      {plan.managedByOthers && (
+        <p className="mt-4 text-sm text-brand-dark/60">
+          Organisaation omistaja tai ylläpitäjä voi vaihtaa kortin, hakea laskut ja perua tilauksen.
         </p>
       )}
-      <div className="mt-4">
-        {plan.hasSubscription ? (
-          <Button onClick={openPortal} disabled={opening}>
-            {opening ? "Avataan…" : "Hallinnoi tilausta"}
-          </Button>
-        ) : (
-          <Button onClick={() => setDialogOpen(true)}>Julkaise sivusto</Button>
-        )}
-      </div>
       <PublishPlanDialog
         siteId={siteId}
         open={dialogOpen}

@@ -1,4 +1,4 @@
-import type { SiteBillingStatus } from "@/src/lib/entitlements";
+import { PAST_DUE_GRACE_DAYS, type SiteBillingStatus, type SitePlanTier } from "@/src/lib/entitlements";
 
 /**
  * Stripe-tilauksen tilan muunto site_plans-riviksi (RAS-1170). Puhdas, jotta
@@ -33,8 +33,15 @@ export type SitePlanBillingUpdate = {
   stripe_subscription_id: string;
   current_period_end: string | null;
   past_due_since: string | null;
+  billing_interval: BillingInterval | null;
+  cancel_at: string | null;
+  has_discount: boolean;
   updated_at: string;
 };
+
+function isoFromUnix(seconds: number | null): string | null {
+  return seconds ? new Date(seconds * 1000).toISOString() : null;
+}
 
 /**
  * Uusi site_plans-tila tilauksesta. `past_due_since` säilyy ensimmäisestä
@@ -47,6 +54,9 @@ export function sitePlanFromSubscription(input: {
   customerId: string | null;
   currentPeriodEnd: number | null;
   previousPastDueSince: string | null;
+  interval: BillingInterval | null;
+  cancelAt: number | null;
+  hasDiscount: boolean;
   now: Date;
 }): SitePlanBillingUpdate {
   const billingStatus = billingStatusFromStripe(input.status);
@@ -55,29 +65,108 @@ export function sitePlanFromSubscription(input: {
     billing_status: billingStatus,
     stripe_customer_id: input.customerId,
     stripe_subscription_id: input.subscriptionId,
-    current_period_end: input.currentPeriodEnd ? new Date(input.currentPeriodEnd * 1000).toISOString() : null,
+    current_period_end: isoFromUnix(input.currentPeriodEnd),
     past_due_since:
       billingStatus === "past_due" ? (input.previousPastDueSince ?? input.now.toISOString()) : null,
+    billing_interval: input.interval,
+    cancel_at: isoFromUnix(input.cancelAt),
+    has_discount: input.hasDiscount,
     updated_at: input.now.toISOString(),
   };
 }
 
-/** Asetusten "Tilaus"-osion teksti sivuston paketista. */
-export function sitePlanLabel(tier: string, billingStatus: SiteBillingStatus): string {
-  if (tier === "rascal") return "Sisältyy Rascal-pakettiin";
-  if (tier === "draft") return "Ei julkaistu";
-  switch (billingStatus) {
-    case "comped":
-      return "Basic, maksuton";
-    case "active":
-      return "Basic, 19 €/kk";
-    case "past_due":
-      return "Basic, maksu epäonnistui";
-    case "canceled":
-      return "Basic, tilaus päättynyt";
-    default:
-      return "Basic, maksu kesken";
+/** Ostaminen ja laskutusportaali sitovat organisaation rahaa. */
+export function canManageBilling(role: string | null): boolean {
+  return role === "owner" || role === "admin";
+}
+
+export type SitePlanRow = {
+  tier: SitePlanTier;
+  billing_status: SiteBillingStatus;
+  stripe_customer_id: string | null;
+  current_period_end: string | null;
+  past_due_since: string | null;
+  billing_interval: BillingInterval | null;
+  cancel_at: string | null;
+  has_discount: boolean;
+};
+
+/** Asetusten "Tilaus"-osion sisältö. */
+export type SitePlanSummary = {
+  title: string;
+  price: string | null;
+  detail: string | null;
+  canBuy: boolean;
+  canOpenPortal: boolean;
+  /** Tilausta hallitsee joku muu kuin katsoja. */
+  managedByOthers: boolean;
+};
+
+const PRICE_LABEL: Record<BillingInterval, string> = {
+  month: "19 €/kk + alv",
+  year: "190 €/v + alv",
+};
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+function formatDate(date: Date): string {
+  return date.toLocaleDateString("fi-FI", { timeZone: "Europe/Helsinki" });
+}
+
+function planText(row: SitePlanRow | null): { title: string; detail: string | null } {
+  if (!row || row.tier === "draft") {
+    return { title: "Ei tilausta", detail: "Sivusto on luonnos. Julkaisu vaatii tilauksen." };
   }
+  if (row.tier === "rascal") return { title: "Sisältyy Rascal-pakettiin", detail: null };
+
+  switch (row.billing_status) {
+    case "comped":
+      return { title: "Basic, maksuton", detail: null };
+    case "active":
+      if (row.cancel_at) {
+        return {
+          title: "Basic, peruttu",
+          detail: `Sivusto näkyy kävijöille ${formatDate(new Date(row.cancel_at))} asti. Sen jälkeen ei laskuteta.`,
+        };
+      }
+      return {
+        title: "Basic, voimassa",
+        detail: row.current_period_end ? `Uusiutuu ${formatDate(new Date(row.current_period_end))}.` : null,
+      };
+    case "past_due": {
+      const graceEnd = row.past_due_since
+        ? new Date(new Date(row.past_due_since).getTime() + PAST_DUE_GRACE_DAYS * DAY_MS)
+        : null;
+      return {
+        title: "Basic, maksu epäonnistui",
+        detail: graceEnd
+          ? `Sivusto piilotetaan kävijöiltä ${formatDate(graceEnd)}, jos maksu ei onnistu. Tarkista kortti.`
+          : "Tarkista kortti.",
+      };
+    }
+    case "canceled":
+      return { title: "Basic, tilaus päättynyt", detail: "Sivusto ei näy kävijöille. Uusi tilaus palauttaa sen." };
+    default:
+      return { title: "Basic, maksu kesken", detail: null };
+  }
+}
+
+export function sitePlanSummary(row: SitePlanRow | null, role: string | null): SitePlanSummary {
+  const manager = canManageBilling(role);
+  const hasSubscription = row?.tier === "basic" && isLiveStatus(row.billing_status);
+  const isDraft = !row || row.tier === "draft";
+  const needsNewSubscription =
+    row?.tier === "basic" && (row.billing_status === "canceled" || row.billing_status === "none");
+  const listPrice = hasSubscription && row.billing_interval ? PRICE_LABEL[row.billing_interval] : null;
+
+  return {
+    ...planText(row),
+    price: listPrice && row?.has_discount ? `${listPrice}, josta vähennetään alennuksesi` : listPrice,
+    // Rascal-paketin vapaan paikan saa ottaa myös jäsen, joten luonnos on kaikille auki.
+    canBuy: isDraft || (needsNewSubscription && manager),
+    canOpenPortal: manager && Boolean(row?.stripe_customer_id),
+    managedByOthers: !manager && (hasSubscription || needsNewSubscription),
+  };
 }
 
 export function parseBillingInterval(raw: unknown): BillingInterval | null {

@@ -6,7 +6,7 @@ import { createAdminClient } from "@/src/utils/supabase/admin";
 import { getAppUrl } from "@/app/lib/navigation";
 import { hasFreeRascalSlot } from "@/src/lib/entitlements";
 import { loadOrgRascalQuota } from "@/src/lib/site-plan-server";
-import { hasLiveSubscription, parseBillingInterval, stripePriceId } from "@/src/lib/billing";
+import { canManageBilling, hasLiveSubscription, parseBillingInterval, stripePriceId } from "@/src/lib/billing";
 import { getActiveOrgMember } from "@/src/lib/active-org";
 import { CONTACT_EMAIL } from "@/src/lib/links";
 import { settleEarlierCheckouts } from "@/src/lib/site-checkout";
@@ -27,8 +27,6 @@ export type PublishFlowResult =
 
 type Owner = { orgId: string; email: string | null; canManageBilling: boolean };
 
-/** Ostaminen ja laskutusportaali sitovat organisaation rahaa. */
-const BILLING_ROLES: ReadonlySet<string> = new Set(["owner", "admin"]);
 const BILLING_ROLE_ERROR = "Vain organisaation omistaja tai ylläpitäjä voi hallita tilausta.";
 
 async function ownerOfSite(siteId: string): Promise<Owner | null> {
@@ -51,7 +49,7 @@ async function ownerOfSite(siteId: string): Promise<Owner | null> {
   return {
     orgId: member.org_id,
     email: user.email ?? null,
-    canManageBilling: BILLING_ROLES.has(member.role ?? ""),
+    canManageBilling: canManageBilling(member.role),
   };
 }
 

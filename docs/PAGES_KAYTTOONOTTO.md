@@ -64,6 +64,25 @@ Haara `feature/pages-vaihe2` (PR #56 + main + vaihe 1 + korjaukset). Järjestys 
 6. Testaa poisto: maksullisen sivuston poisto päättää tilauksen Stripessä.
 7. Aseta `PAGES_SELF_SERVE=true` viimeisenä. Siihen asti dashboardiin pääsevät vain organisaatiot, joilla on Pages-tuote.
 
+### Testaussuunnitelma, maksullinen julkaisu (luonnos, 3 porrasta)
+
+Maksu testataan Stripen testitilillä ympäristössä, jolla on oma kanta. Vercelin esikatselu käyttää samoja Supabase-muuttujia kuin tuotanto, joten siellä testaaminen kirjoittaisi tuotantoon.
+
+Dev-kerros, tehty paikallisesti 16.12.2026: osto testikortilla, alv 25,5 %, webhook, portaali, peruutus, toinen tilaus samalle sivustolle ja roolit.
+
+| Case | Askeleet | Odotettu tulos |
+| --- | --- | --- |
+| Osto ja julkaisu | Omistaja julkaisee luonnoksen, valitsee 19 €/kk ja maksaa testikortilla | Paluu sivustolle, sivuston voi julkaista ja se näkyy kävijälle |
+| Vuositilaus | Sama, valitse 190 €/v | Laskulla 190 € + alv |
+| Jäsen ostaa | Kirjaudu jäsenenä ja yritä ostaa | Viesti: vain omistaja tai ylläpitäjä |
+| Maksu hylätään | Maksa kortilla 4000 0000 0000 0002 | Maksu ei mene läpi, sivusto pysyy luonnoksena |
+| Uusinta epäonnistuu | Käytä testikelloa ja korttia 4000 0000 0000 0341 | Sivusto näkyy 7 päivää, sitten piiloutuu |
+| Peruutus | Peru tilaus portaalissa | Sivusto näkyy maksetun jakson loppuun |
+| Uusi tilaus | Osta uudelleen tilauksen päätyttyä | Sivusto tulee takaisin näkyviin |
+| Sivuston poisto | Poista maksullinen sivusto | Tilaus päättyy Stripessä |
+| Nykyinen sivusto | Avaa ja muokkaa ennen maksumuuria julkaistua sivustoa | Toimii kuten ennen, maksua ei pyydetä |
+| Rascal-paketti | Julkaise uusi sivusto, kun kiintiö on täynnä | Maksuikkuna aukeaa |
+
 ### Laskutuksen suojat
 
 - Sivustolle, jolla on voimassa oleva tilaus, ei avata toista maksua. Maksuhäiriössä avautuu laskutusportaali.

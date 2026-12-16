@@ -5,8 +5,7 @@ import SettingsClient from "./SettingsClient";
 import { createSiteId } from "@/src/lib/types";
 import { getHomeUrl } from "@/app/lib/navigation";
 import { createAdminClient } from "@/src/utils/supabase/admin";
-import { sitePlanLabel } from "@/src/lib/billing";
-import type { SiteBillingStatus } from "@/src/lib/entitlements";
+import { sitePlanSummary, type SitePlanRow } from "@/src/lib/billing";
 import { getActiveOrgMember } from "@/src/lib/active-org";
 
 /** Sisältö sekä editorin päälle avautuvaan ikkunaan että erilliselle sivulle. */
@@ -68,19 +67,16 @@ export default async function SettingsView({ siteId: id }: { siteId: string }) {
   }));
 
   // Tilaus (RAS-1170): site_plans luetaan palvelimella; puuttuva rivi = luonnos.
-  const { data: planRow } = await createAdminClient()
+  const { data: planRow, error: planError } = await createAdminClient()
     .from("site_plans")
-    .select("tier, billing_status, stripe_customer_id, current_period_end")
+    .select(
+      "tier, billing_status, stripe_customer_id, current_period_end, past_due_since, billing_interval, cancel_at, has_discount",
+    )
     .eq("site_id", id)
     .maybeSingle();
-  const plan = {
-    label: sitePlanLabel(
-      (planRow?.tier as string | undefined) ?? "draft",
-      (planRow?.billing_status as SiteBillingStatus | undefined) ?? "none",
-    ),
-    hasSubscription: Boolean(planRow?.stripe_customer_id),
-    currentPeriodEnd: (planRow?.current_period_end as string | null | undefined) ?? null,
-  };
+  // Lukuvirhettä ei näytetä luonnoksena: maksava asiakas voisi ostaa toisen tilauksen.
+  if (planError) throw planError;
+  const plan = sitePlanSummary(planRow as SitePlanRow | null, orgMember.role);
 
   return (
     <SettingsClient

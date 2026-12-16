@@ -20,6 +20,10 @@ create table if not exists site_plans (
   stripe_subscription_id text unique,
   current_period_end timestamptz,
   past_due_since timestamptz,
+  -- Asetusten Tilaus-osio: laskutusväli, sovittu päättymispäivä ja alennus.
+  billing_interval text check (billing_interval in ('month', 'year')),
+  cancel_at timestamptz,
+  has_discount boolean not null default false,
   updated_at timestamptz not null default now()
 );
 

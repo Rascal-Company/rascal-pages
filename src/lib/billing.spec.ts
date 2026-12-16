@@ -4,7 +4,9 @@ import {
   hasLiveSubscription,
   subscriptionSyncDecision,
   type StoredSitePlan,
-  sitePlanLabel,
+  canManageBilling,
+  type SitePlanRow,
+  sitePlanSummary,
   parseBillingInterval,
   sitePlanFromSubscription,
   stripePriceId,
@@ -34,6 +36,9 @@ describe("sitePlanFromSubscription", () => {
     customerId: "cus_1",
     currentPeriodEnd: 1_800_000_000,
     previousPastDueSince: null,
+    interval: "month" as const,
+    cancelAt: null,
+    hasDiscount: false,
     now: NOW,
   };
 
@@ -45,6 +50,9 @@ describe("sitePlanFromSubscription", () => {
       stripe_subscription_id: "sub_1",
       current_period_end: new Date(1_800_000_000 * 1000).toISOString(),
       past_due_since: null,
+      billing_interval: "month",
+      cancel_at: null,
+      has_discount: false,
       updated_at: NOW.toISOString(),
     });
   });
@@ -65,6 +73,16 @@ describe("sitePlanFromSubscription", () => {
       sitePlanFromSubscription({ ...base, status: "active", previousPastDueSince: "2026-11-05T08:00:00.000Z" })
         .past_due_since,
     ).toBeNull();
+  });
+
+  it("peruutus, vuosiväli ja alennus tallentuvat", () => {
+    expect(
+      sitePlanFromSubscription({ ...base, status: "active", interval: "year", cancelAt: 1_800_000_000, hasDiscount: true }),
+    ).toMatchObject({
+      billing_interval: "year",
+      cancel_at: new Date(1_800_000_000 * 1000).toISOString(),
+      has_discount: true,
+    });
   });
 
   it("puuttuva jakson loppu → null", () => {
@@ -96,17 +114,85 @@ describe("stripePriceId", () => {
   });
 });
 
-describe("sitePlanLabel", () => {
+describe("sitePlanSummary", () => {
+  const row = (overrides: Partial<SitePlanRow> = {}): SitePlanRow => ({
+    tier: "basic",
+    billing_status: "active",
+    stripe_customer_id: "cus_1",
+    current_period_end: "2027-01-16T10:00:00Z",
+    past_due_since: null,
+    billing_interval: "month",
+    cancel_at: null,
+    has_discount: false,
+    ...overrides,
+  });
+
+  it("voimassa oleva tilaus: hinta, uusiutuminen ja portaali", () => {
+    expect(sitePlanSummary(row(), "owner")).toEqual({
+      title: "Basic, voimassa",
+      price: "19 €/kk + alv",
+      detail: "Uusiutuu 16.1.2027.",
+      canBuy: false,
+      canOpenPortal: true,
+      managedByOthers: false,
+    });
+  });
+
+  it("vuositilaus ja alennus näkyvät hinnassa", () => {
+    expect(sitePlanSummary(row({ billing_interval: "year" }), "owner").price).toBe("190 €/v + alv");
+    expect(sitePlanSummary(row({ has_discount: true }), "owner").price).toContain("alennuksesi");
+  });
+
+  it("peruttu tilaus kertoo, mihin asti sivusto näkyy", () => {
+    const summary = sitePlanSummary(row({ cancel_at: "2027-01-16T10:00:00Z" }), "admin");
+    expect(summary.title).toBe("Basic, peruttu");
+    expect(summary.detail).toContain("16.1.2027 asti");
+    expect(summary.canOpenPortal).toBe(true);
+  });
+
+  it("maksuhäiriö kertoo armonajan lopun", () => {
+    const summary = sitePlanSummary(row({ billing_status: "past_due", past_due_since: "2027-01-01T10:00:00Z" }), "owner");
+    expect(summary.detail).toContain("8.1.2027");
+    expect(summary.canBuy).toBe(false);
+  });
+
+  it("päättyneen tilauksen voi ostaa uudelleen, eikä vanhaa hintaa näytetä", () => {
+    expect(sitePlanSummary(row({ billing_status: "canceled" }), "owner")).toMatchObject({
+      price: null,
+      canBuy: true,
+      canOpenPortal: true,
+    });
+  });
+
   it.each([
-    ["rascal", "none", "Sisältyy Rascal-pakettiin"],
-    ["draft", "none", "Ei julkaistu"],
-    ["basic", "comped", "Basic, maksuton"],
-    ["basic", "active", "Basic, 19 €/kk"],
-    ["basic", "past_due", "Basic, maksu epäonnistui"],
-    ["basic", "canceled", "Basic, tilaus päättynyt"],
-    ["basic", "none", "Basic, maksu kesken"],
-  ] as const)("%s/%s → %s", (tier, status, label) => {
-    expect(sitePlanLabel(tier, status)).toBe(label);
+    ["Rascal-paketti", row({ tier: "rascal", billing_status: "none", stripe_customer_id: null })],
+    ["pysyvästi ilmainen", row({ billing_status: "comped", stripe_customer_id: null })],
+  ])("%s: ei tarjota ostoa", (_name, plan) => {
+    expect(sitePlanSummary(plan, "owner")).toMatchObject({ price: null, canBuy: false, canOpenPortal: false });
+  });
+
+  it.each(["active", "past_due", "canceled"] as const)("jäsen ei saa painikkeita tilassa %s", (status) => {
+    expect(sitePlanSummary(row({ billing_status: status }), "member")).toMatchObject({
+      canBuy: false,
+      canOpenPortal: false,
+      managedByOthers: true,
+    });
+  });
+
+  it("puuttuva rivi on luonnos", () => {
+    expect(sitePlanSummary(null, "member")).toMatchObject({ title: "Ei tilausta", canBuy: true, canOpenPortal: false });
+  });
+});
+
+describe("canManageBilling", () => {
+  it.each([
+    ["owner", true],
+    ["admin", true],
+    ["member", false],
+    ["moderator", false],
+    [null, false],
+  ])("%s → %s", (role, expected) => {
+    expect(canManageBilling(role)).toBe(expected);
   });
 });
 

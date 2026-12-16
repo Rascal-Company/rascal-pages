@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import type Stripe from "stripe";
 import { createAdminClient } from "@/src/utils/supabase/admin";
 import { isValidUuid } from "@/src/lib/types";
-import { getStripe, stripeId, subscriptionPeriodEnd } from "@/src/lib/stripe";
+import { getStripe, stripeId, subscriptionCancelAt, subscriptionInterval, subscriptionPeriodEnd } from "@/src/lib/stripe";
 import {
   billingStatusFromStripe,
   sitePlanFromSubscription,
@@ -58,6 +58,9 @@ async function syncSubscription(stripe: Stripe, subscriptionId: string): Promise
     customerId: stripeId(subscription.customer),
     currentPeriodEnd: subscriptionPeriodEnd(subscription),
     previousPastDueSince: (existing?.past_due_since as string | null) ?? null,
+    interval: subscriptionInterval(subscription),
+    cancelAt: subscriptionCancelAt(subscription),
+    hasDiscount: subscription.discounts.length > 0,
     now: new Date(),
   });
 
