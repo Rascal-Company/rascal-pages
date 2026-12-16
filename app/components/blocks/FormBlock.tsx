@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { Download } from "lucide-react";
 import type { FormContent, HeroContent, FormField } from "@/src/lib/templates";
 import { submitLead } from "@/app/actions/submit-lead";
+import { FormPrivacyNote } from "@/app/components/site/SitePrivacyContext";
 import type { SiteId } from "@/src/lib/types";
 
 type FormBlockProps = {
@@ -246,11 +247,9 @@ export default function FormBlock({
             >
               {isPending ? "Lähetetään..." : submitButtonText}
             </button>
-            <p
+            <FormPrivacyNote
               className={`text-xs text-center mt-2 ${isDark ? "text-muted-foreground/70" : "text-gray-500"}`}
-            >
-              Emme koskaan jaa tietojasi kolmansien osapuolten kanssa.
-            </p>
+            />
           </form>
         </div>
       </div>

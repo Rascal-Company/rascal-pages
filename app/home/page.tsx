@@ -6,6 +6,14 @@ import CampaignDemo from "./_components/CampaignDemo";
 import TrialLink from "./_components/TrialLink";
 import WaitlistForm from "./_components/WaitlistForm";
 import styles from "./home.module.css";
+import {
+  CONTACT_EMAIL,
+  CONTACT_URL,
+  PRICING_URL,
+  RASCAL_SITE_URL,
+  SERVICE_PRIVACY_URL,
+  TERMS_URL,
+} from "@/src/lib/links";
 
 // Jonon pituus päivittyy etusivulle viiden minuutin välein.
 export const revalidate = 300;
@@ -25,9 +33,6 @@ export const metadata: Metadata = {
     type: "website",
   },
 };
-
-const PRICING_URL = "https://www.rascal.fi/hinnat";
-const CONTACT_URL = "mailto:info@rascal.fi";
 
 type Item = { title: string; body: string };
 
@@ -144,22 +149,27 @@ const AUDIENCES: Item[] = [
   },
   {
     title: "Markkinointitoimistot",
-    body: "Personoi olemassa oleva sivusto – omasi tai asiakkaasi – kampanjoille ilman uudelleenrakennusta. Jaa esikatselu hyväksyttäväksi ja raportoi konversiot.",
+    body: "Personoi Rascal AI:n paketilla olemassa oleva sivusto – omasi tai asiakkaasi – kampanjoille ilman uudelleenrakennusta. Jaa esikatselu hyväksyttäväksi ja raportoi konversiot.",
   },
 ];
 
 const FAQ = [
+  {
+    q: "Mitä Rascal Pages maksaa?",
+    a: "Rakennat sivuston ilmaiseksi ja maksat vasta julkaisusta: 19 €/kk tai 190 €/v per sivusto (alv 0). Hintaan kuuluvat kaikki pohjat, oma domain ja viisi julkaistua sivua sekä blogi. Sivuston alakulmassa näkyy merkintä Tehty Rascal Pagesilla. Rascal AI:n paketeissa (Lite ja Rascal AI) saat lisäksi personoinnin, A/B-testauksen ja enemmän sivuja ilman merkintää.",
+    pricingLink: true,
+  },
   {
     q: "Tarvitsenko koodaustaitoja?",
     a: "Et tarvitse. Sivut tehdään editorissa raahaamalla ja kirjoittamalla. Koodia tarvitaan vain, jos personoit muulla työkalulla tehtyä sivustoa: silloin sivulle lisätään yksi skriptirivi.",
   },
   {
     q: "Pitääkö sivuston olla tehty Rascal Pagesilla, jotta voin personoida sen?",
-    a: "Ei tarvitse. Personointi toimii myös nykyisellä sivustollasi. Valitset muutettavat tekstit, kuvat ja linkit editorissa, joka näyttää sivustosi sellaisena kuin se on.",
+    a: "Ei tarvitse. Personointi sisältyy Rascal AI:n paketteihin, ja se toimii myös nykyisellä sivustollasi. Valitset muutettavat tekstit, kuvat ja linkit editorissa, joka näyttää sivustosi sellaisena kuin se on.",
   },
   {
     q: "Voinko käyttää omaa verkko-osoitettani?",
-    a: "Voit. Sivu julkaistaan heti rascalpages.fi-alidomainissa, ja oman domainin liität asetuksista. Saat tarvittavan DNS-tietueen ja näet, milloin domain on aktiivinen.",
+    a: "Voit. Kun julkaiset sivuston, se on heti rascalpages.fi-alidomainissa, ja oman domainin liität asetuksista. Saat tarvittavan DNS-tietueen ja näet, milloin domain on aktiivinen.",
   },
   {
     q: "Tarvitsenko Rascal AI:n tai Rascal CRM:n?",
@@ -347,6 +357,13 @@ export default async function Home() {
                 kirjoita sille uusi versio. Kävijä näkee oikean version heti,
                 ilman välähdystä.
               </p>
+              <p className={`${styles.body} mt-5`}>
+                Personointi ja A/B-testaus sisältyvät{" "}
+                <a href={PRICING_URL} className={styles.link}>
+                  Rascal AI:n paketteihin
+                </a>
+                .
+              </p>
               <div className="mt-10">
                 <VariantArt />
               </div>
@@ -470,8 +487,10 @@ export default async function Home() {
           <p>© {new Date().getFullYear()} Rascal Pages on osa Rascal-tuoteperhettä.</p>
           <nav aria-label="Alavalikko" className="flex flex-wrap gap-x-6 gap-y-2">
             <a href={PRICING_URL} className="hover:text-[color:var(--ink)]">Hinnat</a>
-            <a href="https://www.rascal.fi" className="hover:text-[color:var(--ink)]">Rascal AI</a>
-            <a href={CONTACT_URL} className="hover:text-[color:var(--ink)]">info@rascal.fi</a>
+            <a href={RASCAL_SITE_URL} className="hover:text-[color:var(--ink)]">Rascal AI</a>
+            <a href={SERVICE_PRIVACY_URL} className="hover:text-[color:var(--ink)]">Tietosuoja</a>
+            <a href={TERMS_URL} className="hover:text-[color:var(--ink)]">Käyttöehdot</a>
+            <a href={CONTACT_URL} className="hover:text-[color:var(--ink)]">{CONTACT_EMAIL}</a>
           </nav>
         </div>
       </footer>

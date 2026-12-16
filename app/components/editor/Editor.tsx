@@ -19,6 +19,7 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { publishPage, savePageDraft, unpublishPage } from "@/app/actions/save-page";
+import type { PublishErrorResult } from "@/app/actions/utils/publish-gate";
 import type { TemplateConfig, SectionType, Section } from "@/src/lib/templates";
 import { normalizeContent, mergeTemplateContent } from "./utils/contentUtils";
 import { convertPageToFluid } from "@/src/lib/fluid-convert";
@@ -42,6 +43,8 @@ import {
 import type { SiteId, SectionId } from "@/src/lib/types";
 import { useToast } from "@/app/components/providers/ToastProvider";
 import EditorTopBar from "./EditorTopBar";
+import PublishPlanDialog from "@/app/components/billing/PublishPlanDialog";
+import PublishedShareCard from "./PublishedShareCard";
 import EditorRail, { type PanelTab } from "./EditorRail";
 import StatusMessages from "./StatusMessages";
 import TemplateSelector from "./TemplateSelector";
@@ -132,6 +135,22 @@ export default function Editor({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const [isPublishing, setIsPublishing] = useState(false);
+  // Julkaisun maksu (RAS-1170): avautuu kun julkaisu vaatii tilauksen.
+  const [planDialogOpen, setPlanDialogOpen] = useState(false);
+  // Julkaisun jälkeen kehotus somepostaukseen Rascal AI:lla (RAS-1172).
+  const [showShareCard, setShowShareCard] = useState(false);
+
+  // Paluu Stripe Checkoutista: tilaus aktivoituu webhookin kautta hetken päästä.
+  useEffect(() => {
+    const checkout = searchParams.get("checkout");
+    if (checkout === "success") {
+      showToast("Maksu vastaanotettu. Voit nyt julkaista sivun.", "success");
+    } else if (checkout === "cancel") {
+      showToast("Maksu peruttiin. Sivua ei julkaistu.", "error");
+    }
+    // Vain editorin avautuessa.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [insertAfterId, setInsertAfterId] = useState<SectionId | null>(null);
 
   const [fluidSelection, setFluidSelection] = useState<FluidSelection | null>(null);
@@ -202,9 +221,13 @@ export default function Editor({
   const handlePublishChange = async (next: boolean) => {
     setIsPublishing(true);
     try {
-      const result = next
+      const result: PublishErrorResult | void = next
         ? await publishPage(siteId, content, pageSlug)
         : await unpublishPage(siteId, pageSlug);
+      if (result?.code === "PAYMENT_REQUIRED") {
+        setPlanDialogOpen(true);
+        return;
+      }
       if (result?.error) {
         showToast(result.error, "error");
         return;
@@ -212,6 +235,7 @@ export default function Editor({
       if (next) markSaved({ content });
       setPublished(next);
       setHasUnpublishedChanges(false);
+      setShowShareCard(next);
       showToast(
         next ? (published ? "Muutokset julkaistu" : "Sivu julkaistu") : "Sivu piilotettu",
         "success",
@@ -349,6 +373,15 @@ export default function Editor({
     <EditorSiteProvider siteId={siteId}>
       <SitePagesProvider siteId={siteId}>
         <div className="flex h-dvh flex-col bg-background text-foreground">
+          {showShareCard && (
+            <PublishedShareCard siteUrl={siteUrl} onClose={() => setShowShareCard(false)} />
+          )}
+          <PublishPlanDialog
+            siteId={siteId}
+            open={planDialogOpen}
+            onOpenChange={setPlanDialogOpen}
+            onActivated={() => handlePublishChange(true)}
+          />
           <EditorTopBar
             siteId={siteId}
             siteLabel={siteUrl.replace(/^https:\/\//, "")}

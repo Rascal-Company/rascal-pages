@@ -3,7 +3,10 @@
 import { createClient } from '@/src/utils/supabase/server';
 import { redirect } from 'next/navigation';
 import { createBlankContent } from '@/src/lib/templates';
+import { DRAFT_LIMIT_MESSAGE } from '@/src/lib/entitlements';
+import { canOrgCreateSite } from '@/src/lib/site-plan-server';
 import { getActiveOrgMember } from '@/src/lib/active-org';
+import { cancelSiteSubscription } from '@/src/lib/site-subscription';
 
 // Poista sivusto
 interface DeleteSiteResult {
@@ -66,6 +69,16 @@ export async function deleteSite(siteId: string): Promise<DeleteSiteResult> {
     if (site.user_id !== userId) {
       return {
         error: 'Sinulla ei ole oikeuksia poistaa tätä sivustoa.',
+      };
+    }
+
+    // Päätä tilaus ensin: jos se ei onnistu, sivustoa ei poisteta.
+    try {
+      await cancelSiteSubscription(siteId);
+    } catch (error) {
+      console.error('Tilauksen päättäminen epäonnistui:', error);
+      return {
+        error: 'Sivuston tilausta ei saatu päätettyä, joten sivustoa ei poistettu. Yritä hetken päästä uudelleen.',
       };
     }
 
@@ -152,6 +165,10 @@ export async function createSite(formData: FormData) {
 
   // Käytetään org_id:ta (public.users.id) sivuston luomiseen
   const userId = orgMember.org_id;
+
+  if (!(await canOrgCreateSite(userId))) {
+    return { error: DRAFT_LIMIT_MESSAGE };
+  }
 
   // Tarkista onko subdomain jo käytössä Supabase REST API:n kautta
   const { data: existingSites, error: checkError } = await supabase

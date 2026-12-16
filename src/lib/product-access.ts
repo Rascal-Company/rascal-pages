@@ -33,3 +33,19 @@ export function productAccess(
     new Date(row.trial_ends_at) < now;
   return { hasAccess: row.has_access === true, trialExpired };
 }
+
+/**
+ * Itsepalvelu (19 €/kk per sivusto): saako organisaatio käyttää dashboardia
+ * ilman Pages-tuotetta. Julkaisu vaatii silti tilauksen. Jos organisaatiolla on
+ * tuote mutta jäsenen pääsy on rajattu, rajaus pitää.
+ */
+export function selfServeAccess(
+  rows: OrgProductRow[] | null | undefined,
+  slug: string,
+  enabled: boolean,
+  now: Date = new Date(),
+): boolean {
+  if (!enabled) return false;
+  const row = (rows ?? []).find((r) => r.product_slug === slug);
+  return !row?.is_enabled || productAccess(rows, slug, now).trialExpired;
+}

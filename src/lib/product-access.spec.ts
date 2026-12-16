@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { productAccess, type OrgProductRow } from "./product-access";
+import { productAccess, selfServeAccess, type OrgProductRow } from "./product-access";
 
 const row = (overrides: Partial<OrgProductRow> = {}): OrgProductRow => ({
   product_slug: "rascal-pages",
@@ -27,5 +27,23 @@ describe("productAccess", () => {
       hasAccess: false,
       trialExpired: true,
     });
+  });
+});
+
+describe("selfServeAccess", () => {
+  const missing = row({ is_enabled: false, plan_tier: "free", has_access: false });
+
+  it("päästää organisaation ilman tuotetta vain kun itsepalvelu on päällä", () => {
+    expect(selfServeAccess([missing], "rascal-pages", true)).toBe(true);
+    expect(selfServeAccess([missing], "rascal-pages", false)).toBe(false);
+  });
+
+  it("päättynyt kokeilu voi jatkaa itsepalvelussa", () => {
+    const expired = row({ plan_tier: "trial", trial_ends_at: "2026-01-01T00:00:00Z", has_access: false });
+    expect(selfServeAccess([expired], "rascal-pages", true, new Date("2026-12-14"))).toBe(true);
+  });
+
+  it("ei ohita jäsenen tuoterajausta", () => {
+    expect(selfServeAccess([row({ has_access: false })], "rascal-pages", true)).toBe(false);
   });
 });

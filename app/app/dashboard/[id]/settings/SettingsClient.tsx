@@ -16,11 +16,15 @@ import { useToast } from "@/app/components/providers/ToastProvider";
 import Link from "next/link";
 import type { SiteId } from "@/src/lib/types";
 import { Button } from "@/app/components/ui/button";
+import { openBillingPortal } from "@/app/actions/billing";
+import type { SitePlanSummary } from "@/src/lib/billing";
+import PublishPlanDialog from "@/app/components/billing/PublishPlanDialog";
 
-type SectionId = "general" | "domain" | "analytics" | "apikeys" | "blog";
+type SectionId = "general" | "plan" | "domain" | "analytics" | "apikeys" | "blog";
 
 const SECTIONS: { id: SectionId; label: string }[] = [
   { id: "general", label: "Yleiset" },
+  { id: "plan", label: "Tilaus" },
   { id: "domain", label: "Verkkotunnus" },
   { id: "analytics", label: "Analytiikka" },
   { id: "apikeys", label: "API-avaimet" },
@@ -28,6 +32,7 @@ const SECTIONS: { id: SectionId; label: string }[] = [
 ];
 
 interface SettingsClientProps {
+  plan: SitePlanSummary;
   siteId: SiteId;
   subdomain: string;
   rootDomain: string;
@@ -36,6 +41,7 @@ interface SettingsClientProps {
     googleTagManagerId?: string;
     googleAnalyticsId?: string;
     metaPixelId?: string;
+    privacyPolicyUrl?: string;
   };
   initialApiKeys: ApiKeySummary[];
 }
@@ -46,6 +52,7 @@ const inputClass =
 const POSTS_ENDPOINT = "https://app.rascalpages.fi/api/posts";
 
 export default function SettingsClient({
+  plan,
   siteId,
   subdomain,
   rootDomain,
@@ -91,6 +98,7 @@ export default function SettingsClient({
             {activeSection === "general" && (
               <GeneralSection subdomain={subdomain} rootDomain={rootDomain} />
             )}
+            {activeSection === "plan" && <PlanSection siteId={siteId} plan={plan} showToast={showToast} />}
             {activeSection === "domain" && (
               <DomainSection
                 siteId={siteId}
@@ -142,6 +150,59 @@ function SectionCard({
   );
 }
 
+function PlanSection({
+  siteId,
+  plan,
+  showToast,
+}: {
+  siteId: SiteId;
+  plan: SitePlanSummary;
+  showToast: ShowToast;
+}) {
+  const [opening, setOpening] = useState(false);
+  const [dialogOpen, setDialogOpen] = useState(false);
+
+  const openPortal = async () => {
+    setOpening(true);
+    const result = await openBillingPortal(siteId);
+    if (result.url) {
+      window.location.assign(result.url);
+      return;
+    }
+    setOpening(false);
+    showToast(result.error ?? "Laskutusportaalin avaus epäonnistui.", "error");
+  };
+
+  return (
+    <SectionCard title="Tilaus" description="Sivuston paketti ja laskutus.">
+      <p className="text-sm font-medium text-brand-dark">{plan.title}</p>
+      {plan.price && <p className="mt-1 text-sm text-brand-dark">{plan.price}</p>}
+      {plan.detail && <p className="mt-1 text-sm text-brand-dark/60">{plan.detail}</p>}
+      {(plan.canBuy || plan.canOpenPortal) && (
+        <div className="mt-4 flex flex-wrap gap-2">
+          {plan.canBuy && <Button onClick={() => setDialogOpen(true)}>Julkaise sivusto</Button>}
+          {plan.canOpenPortal && (
+            <Button variant={plan.canBuy ? "outline" : "default"} onClick={openPortal} disabled={opening}>
+              {opening ? "Avataan…" : plan.canBuy ? "Vanhat laskut" : "Laskut, kortti ja peruutus"}
+            </Button>
+          )}
+        </div>
+      )}
+      {plan.managedByOthers && (
+        <p className="mt-4 text-sm text-brand-dark/60">
+          Organisaation omistaja tai ylläpitäjä voi vaihtaa kortin, hakea laskut ja perua tilauksen.
+        </p>
+      )}
+      <PublishPlanDialog
+        siteId={siteId}
+        open={dialogOpen}
+        onOpenChange={setDialogOpen}
+        onActivated={() => showToast("Sivusto aktivoitu Rascal-paketista. Voit nyt julkaista sen.", "success")}
+      />
+    </SectionCard>
+  );
+}
+
 function GeneralSection({
   subdomain,
   rootDomain,
@@ -186,11 +247,11 @@ function DomainSection({
   const [domainVerified, setDomainVerified] = useState<boolean | null>(null);
   const [isDomainBusy, setIsDomainBusy] = useState(false);
 
-  const handleSaveDomain = async () => {
+  const handleSaveDomain = async (value: string) => {
     setIsDomainBusy(true);
     setDomainVerified(null);
     try {
-      const result = await updateSiteDomain(siteId, domainInput);
+      const result = await updateSiteDomain(siteId, value);
       if (result.error && !result.domain) {
         showToast(result.error, "error");
         return;
@@ -248,7 +309,7 @@ function DomainSection({
           className={inputClass}
         />
         <Button
-          onClick={handleSaveDomain}
+          onClick={() => handleSaveDomain(domainInput)}
           disabled={isDomainBusy}
           size="lg"
           className="shrink-0"
@@ -305,10 +366,7 @@ function DomainSection({
               Tarkista tila
             </button>
             <button
-              onClick={() => {
-                setDomainInput("");
-                void handleSaveDomain();
-              }}
+              onClick={() => handleSaveDomain("")}
               disabled={isDomainBusy}
               className="text-sm font-medium text-destructive hover:text-destructive/90 disabled:opacity-50"
             >
@@ -333,6 +391,7 @@ function AnalyticsSection({
   const [gtmId, setGtmId] = useState(initialSettings.googleTagManagerId || "");
   const [ga4Id, setGa4Id] = useState(initialSettings.googleAnalyticsId || "");
   const [pixelId, setPixelId] = useState(initialSettings.metaPixelId || "");
+  const [privacyUrl, setPrivacyUrl] = useState(initialSettings.privacyPolicyUrl || "");
   const [isSaving, setIsSaving] = useState(false);
   const lastSaveRef = useRef<Date | null>(null);
 
@@ -354,12 +413,13 @@ function AnalyticsSection({
         googleTagManagerId: gtmId || undefined,
         googleAnalyticsId: ga4Id || undefined,
         metaPixelId: pixelId || undefined,
+        privacyPolicyUrl: privacyUrl,
       });
 
       if (!result.success) {
         showToast(result.error, "error");
       } else {
-        showToast("Seurantakoodit tallennettu!", "success");
+        showToast("Asetukset tallennettu!", "success");
       }
     } catch {
       showToast("Odottamaton virhe tapahtui. Yritä uudelleen.", "error");
@@ -370,8 +430,8 @@ function AnalyticsSection({
 
   return (
     <SectionCard
-      title="Analytiikka & Seuranta"
-      description="Lisää seurantapikselit markkinointia varten. Koodit aktivoituvat julkaistulla sivustolla."
+      title="Analytiikka ja tietosuoja"
+      description="Seurantakoodit latautuvat julkaistulla sivustolla vasta, kun kävijä hyväksyy evästeet."
     >
       <div className="space-y-4">
         <div>
@@ -425,13 +485,30 @@ function AnalyticsSection({
           />
         </div>
 
+        <div>
+          <label htmlFor="privacyUrl" className="mb-1 block text-sm font-medium text-brand-dark">
+            Tietosuojaselosteen osoite
+          </label>
+          <input
+            type="url"
+            id="privacyUrl"
+            value={privacyUrl}
+            onChange={(e) => setPrivacyUrl(e.target.value)}
+            placeholder="https://yritys.fi/tietosuoja"
+            className={inputClass}
+          />
+          <p className="mt-1 text-sm text-brand-dark/60">
+            Linkki näkyy lomakkeiden alla ja evästepalkissa.
+          </p>
+        </div>
+
         <Button
           onClick={handleSaveAnalytics}
           disabled={isSaving}
           size="lg"
           className="mt-2"
         >
-          {isSaving ? "Tallennetaan..." : "Tallenna koodit"}
+          {isSaving ? "Tallennetaan..." : "Tallenna"}
         </Button>
       </div>
     </SectionCard>

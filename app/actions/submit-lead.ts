@@ -4,12 +4,15 @@ import { headers } from "next/headers";
 import { createClient } from "@/src/utils/supabase/server";
 import { createAdminClient } from "@/src/utils/supabase/admin";
 import { ipLimiter, ipSiteLimiter } from "@/src/lib/rate-limit";
+import { isSiteLive } from "@/src/lib/site-plan-server";
 import {
   DOWNLOAD_BUCKET,
   GATED_LINK_SECONDS,
   downloadFileName,
   isSiteDownloadPath,
 } from "@/src/lib/site-downloads";
+import { collectWebhookUrls, postLeadWebhook } from "@/src/lib/lead-webhook";
+import { sendAlert } from "@/src/lib/alert";
 import type { SiteId } from "@/src/lib/types";
 
 type LeadDownload = { url: string; fileName: string };
@@ -95,10 +98,14 @@ async function sendLeadToCrm(lead: CrmLead): Promise<boolean> {
       body: JSON.stringify(lead),
       signal: AbortSignal.timeout(10_000),
     });
-    if (!res.ok) console.error("CRM lead error:", res.status);
+    if (!res.ok) {
+      console.error("CRM lead error:", res.status);
+      await sendAlert("liidi: CRM", `CRM vastasi ${res.status}`, `sivusto ${lead.siteId}`);
+    }
     return res.ok;
   } catch (err) {
     console.error("CRM lead error:", err);
+    await sendAlert("liidi: CRM", err, `sivusto ${lead.siteId}`);
     return false;
   }
 }
@@ -109,9 +116,13 @@ function isValidEmail(email: string): boolean {
   return emailRegex.test(email);
 }
 
+/** Onko sivusto paketin puolesta julkinen; injektoitava testejä varten. */
+export type SiteLiveCheck = (siteId: string, orgId: string) => Promise<boolean>;
+
 async function verifySitePublished(
   supabase: Awaited<ReturnType<typeof createClient>>,
   siteId: string,
+  isLive: SiteLiveCheck,
 ): Promise<{ published: boolean; error?: string }> {
   const { data: page, error } = await supabase
     .from("pages")
@@ -125,6 +136,12 @@ async function verifySitePublished(
   }
 
   if (!page.published) {
+    return { published: false, error: "Sivusto ei ole julkaistu." };
+  }
+
+  // Maksumuurin takana oleva sivusto ei ota liidejä vastaan (RAS-1169).
+  const owner = await siteOwner(supabase, siteId as SiteId);
+  if (owner && !(await isLive(siteId, owner.userId))) {
     return { published: false, error: "Sivusto ei ole julkaistu." };
   }
 
@@ -157,11 +174,17 @@ export async function submitLeadCore(
   supabase: Awaited<ReturnType<typeof createClient>>,
   siteId: SiteId,
   fields: Record<string, string | boolean>,
+  /** Jo tarkistettu osoite, ks. configuredWebhook. */
   customWebhookUrl?: string | null,
   crm?: CrmExport,
   downloadPath?: string | null,
   sign: DownloadSigner = signWithAdmin,
-  options: { giftDelivery?: GiftDelivery; sendToCrm?: CrmLeadSender } = {},
+  options: {
+    giftDelivery?: GiftDelivery;
+    sendToCrm?: CrmLeadSender;
+    isLive?: SiteLiveCheck;
+    postWebhook?: (url: string, payload: unknown) => Promise<void>;
+  } = {},
 ): Promise<SubmitLeadResult> {
   // 0. Bot protection: honeypot + timing check
   if (isBotSubmission(fields)) {
@@ -177,7 +200,7 @@ export async function submitLeadCore(
   const normalizedEmail = email.trim().toLowerCase();
 
   // 2. Verify site is published
-  const publishCheck = await verifySitePublished(supabase, siteId);
+  const publishCheck = await verifySitePublished(supabase, siteId, options.isLive ?? isSiteLive);
   if (!publishCheck.published) {
     return { error: publishCheck.error };
   }
@@ -233,6 +256,7 @@ export async function submitLeadCore(
   const defaultWebhook = process.env.N8N_RASCALPAGES_LEADS;
   if (!defaultWebhook) {
     console.error("N8N_RASCALPAGES_LEADS webhook URL not configured");
+    await sendAlert("liidi: n8n", "N8N_RASCALPAGES_LEADS puuttuu", `sivusto ${siteId}`);
     return { error: "Palveluvirhe. Yritä myöhemmin uudelleen." };
   }
 
@@ -245,28 +269,50 @@ export async function submitLeadCore(
 
     if (!response.ok) {
       console.error("n8n webhook error:", response.status, response.statusText);
+      await sendAlert("liidi: n8n", `n8n vastasi ${response.status}`, `sivusto ${siteId}`);
       return { error: "Tallennus epäonnistui. Yritä uudelleen." };
     }
   } catch (err) {
     console.error("n8n webhook error:", err);
+    await sendAlert("liidi: n8n", err, `sivusto ${siteId}`);
     return { error: "Tallennus epäonnistui. Yritä uudelleen." };
   }
 
   // 5. Send to custom webhook if provided (optional, don't fail if this errors)
   if (customWebhookUrl) {
     try {
-      await fetch(customWebhookUrl, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
+      await (options.postWebhook ?? postLeadWebhook)(customWebhookUrl, payload);
     } catch (err) {
       console.error("Custom webhook error:", err);
+      await sendAlert("liidi: oma webhook", err, `sivusto ${siteId}`);
       // Don't return error - default webhook succeeded
     }
   }
 
   return download ? { success: true, download } : { success: true };
+}
+
+/**
+ * Selaimen antama webhook-osoite kelpaa vain, jos se on sivuston julkaistussa
+ * sisällössä (RAS-232). Muuten palvelinta voisi pyytää kutsumaan mitä tahansa.
+ */
+async function configuredWebhook(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  siteId: SiteId,
+  requested: string | null | undefined,
+): Promise<string | null> {
+  if (!requested) return null;
+  const { data, error } = await supabase
+    .from("pages")
+    .select("content")
+    .eq("site_id", siteId)
+    .eq("published", true);
+  if (error) {
+    console.error("Webhookin tarkistus epäonnistui:", error.message);
+    await sendAlert("liidi: oma webhook", error.message, `sivusto ${siteId}`);
+    return null;
+  }
+  return collectWebhookUrls((data ?? []).map((page) => page.content)).has(requested) ? requested : null;
 }
 
 /**
@@ -293,7 +339,8 @@ export async function submitLead(
   }
 
   const supabase = await createClient();
-  return submitLeadCore(supabase, siteId, fields, customWebhookUrl, crm, downloadPath, undefined, {
+  const webhook = await configuredWebhook(supabase, siteId, customWebhookUrl);
+  return submitLeadCore(supabase, siteId, fields, webhook, crm, downloadPath, undefined, {
     giftDelivery,
   });
 }

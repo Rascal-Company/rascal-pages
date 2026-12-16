@@ -24,6 +24,7 @@ import {
 } from "@/app/components/blocks/fluid/FluidRenderContext";
 import { findComponentData, type FluidContent } from "@/src/lib/fluid";
 import SiteHeader from "@/app/components/site/SiteHeader";
+import { SitePrivacyProvider } from "@/app/components/site/SitePrivacyContext";
 import type { SiteNavLink } from "@/src/lib/site-nav";
 import type { CasesContent, TechStackContent } from "@/src/lib/templates";
 
@@ -37,6 +38,8 @@ type SiteRendererProps = {
   siteNav?: SiteNavLink[];
   /** Brand label for the shared header; falls back to the hero title. */
   siteBrand?: string;
+  /** Sivuston tietosuojaseloste, linkitetään lomakkeiden alle. */
+  privacyUrl?: string | null;
   /** Current public path, used to mark the active nav link. */
   currentPath?: string;
   /** Enables on-canvas section selection affordances (editor only). */
@@ -63,6 +66,7 @@ export default function SiteRenderer({
   posts,
   siteNav,
   siteBrand,
+  privacyUrl = null,
   currentPath,
   editable = false,
   activeSectionId = null,
@@ -171,6 +175,7 @@ export default function SiteRenderer({
           className="pointer-events-none absolute inset-0 bg-[linear-gradient(rgba(0,0,0,0.025)_1px,transparent_1px),linear-gradient(90deg,rgba(0,0,0,0.025)_1px,transparent_1px)] bg-[size:64px_64px]"
         />
       )}
+      <SitePrivacyProvider value={privacyUrl}>
       <FluidRenderProvider value={renderComponent}>
       <div className="relative">
         {!isPreview && <PageViewTracker siteId={siteId} />}
@@ -362,6 +367,7 @@ export default function SiteRenderer({
         })}
       </div>
       </FluidRenderProvider>
+      </SitePrivacyProvider>
     </div>
   );
 }

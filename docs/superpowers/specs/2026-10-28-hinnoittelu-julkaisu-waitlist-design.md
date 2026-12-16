@@ -12,8 +12,10 @@ Rascal Pages julkaistaan kaupallisesti ensi vuonna. Ennen sitä halutaan:
    ilmaiseksi, julkaisu vaatii maksun.
 3. **Per sivusto -hinnoittelu** (Squarespace-malli): jokainen julkaistu
    sivusto on oma tilauksensa.
-4. **Modulaarisuus:** Pages Basic sisältää vain portfolio-/referenssisivut.
-   Landerit (ja tulevat overlayt) sisältyvät Rascal-tilauksiin.
+4. **Modulaarisuus:** Pages Basic sisältää kaikki pohjat, myös landerit.
+   Personointi ja A/B-testaus (overlayt) sisältyvät Rascal-tilauksiin.
+   (Muutettu 14.12.2026: aiemmin landerit olivat vain Rascalissa, mutta
+   etusivu myy niitä Pagesin ydintuotteena.)
 5. **Täkyt** muihin Rascal-tuotteisiin (Rascal AI, CRM) oikeissa kohdissa.
 
 **Ei tämän spec:n piirissä:** domainien osto Pagesin sisältä (holdissa;
@@ -52,14 +54,14 @@ OVH / Route 53). Oman domainin *liittäminen* toimii jo (`update-domain.ts`).
 | Rakentaminen | ✅ (max 3 luonnossivustoa / org) | ✅ | ✅ | ✅ |
 | Julkaisu | ❌ esikatselu | ✅ | ✅ | ✅ |
 | Julkaistuja sivuja per sivusto | — | 5 (blogi ei laske) | 25 | rajaton |
-| Templatet | portfolio/refe; landerit 🔒 | portfolio/refe; landerit 🔒 | kaikki | kaikki |
+| Templatet | kaikki | kaikki | kaikki | kaikki |
 | Overlayt | 🔒 | 🔒 | ✅ | ✅ |
 | Oma domain | ❌ | ✅ | ✅ | ✅ |
 | "Made with Rascal" -badge | — | näkyy | pois | pois |
 | Sisältyvät sivustot | — | 1 per tilaus | 1 | 3 |
 
 - Rascal-asiakkaan lisäsivustot: 19 €/kk, mutta perivät organisaation
-  Rascal-ominaisuudet (landerit, overlayt, Rascalin sivuraja).
+  Rascal-ominaisuudet (overlayt, Rascalin sivuraja).
 - **Rascal AI -trial ei anna Rascal-oikeuksia Pagesissa** — trial-käyttäjä
   on Pagesissa luonnoskäyttäjä.
 - **Lukitut ominaisuudet näkyvät** 🔒-ikonilla, mutta niitä ei voi valita.
@@ -178,10 +180,6 @@ function resolveEntitlements(input: {
 - `togglePagePublish` ja `savePage(published=true)`: tarkista
   `resolveEntitlements` → jos `!canPublish`, palauta
   `{ error, code: 'PAYMENT_REQUIRED' }`; UI avaa julkaisudialogin.
-- Template-gating: lukittuja templateja ei voi valita sivuston/sivun
-  luonnissa (näkyvät 🔒 + "Sisältyy Rascaliin → Varaa demo"). Palvelimella
-  sama tarkistus luonnissa ja julkaisussa (`code: 'UPGRADE_REQUIRED'`),
-  jotta UI:n ohitus ei riitä.
 - Luonnossivustojen raja: uuden sivuston luonti estetään, jos orgilla on jo
   3 julkaisematonta sivustoa (`code: 'DRAFT_LIMIT'`). Maksetut eivät laske.
 - Sivuraja: julkaisu estetään, jos julkaistuja sivuja on jo
@@ -196,9 +194,21 @@ function resolveEntitlements(input: {
 - `submitLead` hylkää lähetykset sivustoilta, joilla `!canPublish`.
 
 ### Esikatselu
-- Luonnossivustolle jaettava esikatselulinkki (`/preview/{token}` app-hostilla
-  tai `?preview=` + allekirjoitettu token). `noindex`, yläbanneri
-  "Julkaise sivustosi →". Tarkempi mekanismi toteutussuunnitelmaan.
+- Toteutettu (RAS-1169): omistaja-orgin kirjautunut jäsen näkee piilotetun
+  sivuston omalla domainillaan esikatseluna (noindex + yläbanneri
+  "Julkaise sivusto →"). Muut näkevät "Tulossa pian".
+- Jaettava esikatselulinkki ulkopuolisille (allekirjoitettu token) jätetty
+  myöhemmäksi.
+
+### Overlayt
+- Uuden overlay-kampanjan/-sivuston luonti vaatii Rascal-oikeuden.
+  Olemassa olevat kampanjat toimivat edelleen (config-endpointia ei rajattu).
+
+### Tunnetut rajat ja avoimet (RAS-1168:n havainnot)
+- **Nykyiset sivustot (päätös 28.10.2026): pysyvästi ilmaisia.** Migraatio
+  backfillaa: Rascal-oikeuden orgit → `rascal`; muut julkaistut → `basic` +
+  `billing_status = 'comped'` (aina julkaistavissa, ei Stripeä);
+  julkaisemattomat → `draft`. Prod-tilanne 28.10.: 12 rascal, 1 comped, 1 draft.
 
 ### Downgrade / peruutus
 - Mitään ei poisteta. Sivusto piilotetaan (lukupuoli), editori pysyy
@@ -253,7 +263,7 @@ Toteutetaan omana batchinaan maksumuurin jälkeen; tässä vain suunta:
 
 1. **Julkaisun jälkeen:** "Kerro uudesta sivustostasi somessa" →
    deep link Rascal AI:hin, URL esitäytettynä.
-2. **Lukittu lander/overlay:** tooltip "Sisältyy Rascaliin" + "Varaa demo".
+2. **Lukittu overlay:** tooltip "Sisältyy Rascaliin" + "Varaa demo".
 3. **Lomakkeet:** "Vie liidit CRM:ään" -toggle näkyy myös ilman CRM:ää,
    lukittuna + kokeilu-CTA (laajentaa nykyistä lomake→CRM-speciä).
 4. **Tilivalikko:** muut Rascal-tuotteet "Kokeile"-merkillä.

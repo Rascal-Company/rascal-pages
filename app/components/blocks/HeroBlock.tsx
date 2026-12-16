@@ -12,6 +12,7 @@ import {
   isBoxMode,
 } from "@/src/lib/image-display";
 import { submitLead } from "@/app/actions/submit-lead";
+import { FormPrivacyNote } from "@/app/components/site/SitePrivacyContext";
 import type { SiteId } from "@/src/lib/types";
 
 const heroContentVariants = cva("", {
@@ -431,9 +432,7 @@ export default function HeroBlock({
                 >
                   {isPending ? "Lähetetään..." : formSubmitButtonText}
                 </button>
-                <p className="text-xs text-center text-gray-500 mt-2">
-                  Emme koskaan jaa tietojasi kolmansien osapuolten kanssa.
-                </p>
+                <FormPrivacyNote className="text-xs text-center text-gray-500 mt-2" />
               </form>
             </div>
           )}

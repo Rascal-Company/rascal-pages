@@ -3,13 +3,15 @@
 import { createClient } from '@/src/utils/supabase/server';
 import { revalidatePath } from 'next/cache';
 import type { SiteId } from '@/src/lib/types';
+import { checkPagePublish } from '@/src/lib/site-plan-server';
+import { publishBlockError, type PublishErrorResult } from './utils/publish-gate';
 import { getActiveOrgMember } from '@/src/lib/active-org';
 
 export async function togglePagePublish(
   siteId: SiteId,
   published: boolean,
   pageSlug: string = 'home'
-): Promise<{ error?: string } | void> {
+): Promise<PublishErrorResult | void> {
   const supabase = await createClient();
 
   // 1. Tarkista käyttäjä
@@ -46,7 +48,7 @@ export async function togglePagePublish(
   // 4. Hae sivuston sivu pyydetyllä slugilla (oletus 'home')
   const { data: page, error: pageError } = await supabase
     .from('pages')
-    .select('id, page_drafts(content)')
+    .select('id, published, page_drafts(content)')
     .eq('site_id', siteId)
     .eq('slug', pageSlug)
     .maybeSingle();
@@ -58,9 +60,20 @@ export async function togglePagePublish(
     };
   }
 
-  // 5. Päivitä tai luo sivu julkaisutilalla
   const drafts = page?.page_drafts as unknown as { content: unknown } | { content: unknown }[] | null;
   const draft = Array.isArray(drafts) ? drafts[0] : drafts;
+
+  // 5. Maksumuuri: tarkistetaan vain kun sivu siirtyy julkaistuksi (RAS-1169)
+  if (page && published && !page.published) {
+    const check = await checkPagePublish({
+      siteId,
+      orgId: orgMember.org_id,
+      pageSlug,
+    });
+    if (!check.ok) return publishBlockError(check.code);
+  }
+
+  // 6. Päivitä tai luo sivu julkaisutilalla
   if (page) {
     // Päivitä olemassa oleva sivu
     const { error: updateError } = await supabase
@@ -89,7 +102,7 @@ export async function togglePagePublish(
     };
   }
 
-  // 6. Revalidate path
+  // 7. Revalidate path
   revalidatePath(`/app/dashboard`);
   revalidatePath(`/app/dashboard/${siteId}`);
 }

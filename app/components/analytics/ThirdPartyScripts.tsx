@@ -3,12 +3,19 @@
 import Script from "next/script";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect } from "react";
+import ConsentBanner, { useConsent } from "./ConsentBanner";
 
-interface ThirdPartyScriptsProps {
+type TrackingIds = {
   gtmId?: string;
   ga4Id?: string;
   metaPixelId?: string;
-}
+};
+
+type ThirdPartyScriptsProps = TrackingIds & {
+  /** Sivulla on overlay, joka tallentaa kävijätunnisteen suostumuksella. */
+  hasOverlay?: boolean;
+  privacyUrl?: string | null;
+};
 
 declare global {
   interface Window {
@@ -18,11 +25,24 @@ declare global {
   }
 }
 
-export default function ThirdPartyScripts({
-  gtmId,
-  ga4Id,
-  metaPixelId,
-}: ThirdPartyScriptsProps) {
+/**
+ * Asiakkaan seurantaskriptit. Ne ladataan vasta, kun kävijä on hyväksynyt
+ * evästeet (RAS-1800). Ilman seurantaa tai overlayta palkkia ei näytetä.
+ */
+export default function ThirdPartyScripts({ hasOverlay, privacyUrl, ...ids }: ThirdPartyScriptsProps) {
+  const consent = useConsent();
+  const hasTracking = Boolean(ids.gtmId || ids.ga4Id || ids.metaPixelId);
+  if (!hasTracking && !hasOverlay) return null;
+
+  return (
+    <>
+      {hasTracking && consent === "granted" && <TrackingScripts {...ids} />}
+      <ConsentBanner privacyUrl={privacyUrl} />
+    </>
+  );
+}
+
+function TrackingScripts({ gtmId, ga4Id, metaPixelId }: TrackingIds) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
@@ -76,14 +96,6 @@ export default function ThirdPartyScripts({
               `,
             }}
           />
-          <noscript>
-            <iframe
-              src={`https://www.googletagmanager.com/ns.html?id=${gtmId}`}
-              height="0"
-              width="0"
-              style={{ display: "none", visibility: "hidden" }}
-            />
-          </noscript>
         </>
       )}
 
@@ -132,15 +144,6 @@ export default function ThirdPartyScripts({
               `,
             }}
           />
-          <noscript>
-            <img
-              height="1"
-              width="1"
-              style={{ display: "none" }}
-              src={`https://www.facebook.com/tr?id=${metaPixelId}&ev=PageView&noscript=1`}
-              alt=""
-            />
-          </noscript>
         </>
       )}
     </>

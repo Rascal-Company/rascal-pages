@@ -3,6 +3,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import SiteRenderer from "@/app/components/renderer/SiteRenderer";
 import { createSiteId } from "@/src/lib/types";
+import { safeAnalyticsIds } from "@/src/lib/analytics-ids";
+import { parsePrivacyUrl } from "@/src/lib/privacy-url";
 import ThirdPartyScripts from "@/app/components/analytics/ThirdPartyScripts";
 import {
   getPublishedPageBySlug,
@@ -74,14 +76,11 @@ export default async function SubPage({ params, searchParams }: PageProps) {
     (await searchParams) ?? {},
   );
 
-  const settings = (site.settings as Record<string, unknown>) || {};
-  const gtmId = settings.googleTagManagerId as string | undefined;
-  const ga4Id = settings.googleAnalyticsId as string | undefined;
-  const metaPixelId = settings.metaPixelId as string | undefined;
+  const ids = safeAnalyticsIds(site.settings);
+  const privacyUrl = parsePrivacyUrl(site.settings?.privacyPolicyUrl);
 
   return (
     <>
-      <ThirdPartyScripts gtmId={gtmId} ga4Id={ga4Id} metaPixelId={metaPixelId} />
       {overlay.script}
       <SiteRenderer
         content={overlay.content}
@@ -89,7 +88,15 @@ export default async function SubPage({ params, searchParams }: PageProps) {
         posts={posts}
         siteNav={chrome.navLinks}
         siteBrand={chrome.brand}
+        privacyUrl={privacyUrl}
         currentPath={`/${slug}`}
+      />
+      <ThirdPartyScripts
+        gtmId={ids.googleTagManagerId}
+        ga4Id={ids.googleAnalyticsId}
+        metaPixelId={ids.metaPixelId}
+        hasOverlay={overlay.script !== null}
+        privacyUrl={privacyUrl}
       />
     </>
   );

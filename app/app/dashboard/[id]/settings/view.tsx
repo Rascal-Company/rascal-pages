@@ -4,6 +4,8 @@ import SettingsClient from "./SettingsClient";
 
 import { createSiteId } from "@/src/lib/types";
 import { getHomeUrl } from "@/app/lib/navigation";
+import { createAdminClient } from "@/src/utils/supabase/admin";
+import { sitePlanSummary, type SitePlanRow } from "@/src/lib/billing";
 import { getActiveOrgMember } from "@/src/lib/active-org";
 
 /** Sisältö sekä editorin päälle avautuvaan ikkunaan että erilliselle sivulle. */
@@ -45,6 +47,7 @@ export default async function SettingsView({ siteId: id }: { siteId: string }) {
     googleTagManagerId: (siteSettings.googleTagManagerId as string) || "",
     googleAnalyticsId: (siteSettings.googleAnalyticsId as string) || "",
     metaPixelId: (siteSettings.metaPixelId as string) || "",
+    privacyPolicyUrl: (siteSettings.privacyPolicyUrl as string) || "",
   };
 
   // Hae organisaation API-avaimet (ei key_hash:ia clientille)
@@ -63,9 +66,21 @@ export default async function SettingsView({ siteId: id }: { siteId: string }) {
     revokedAt: (row.revoked_at as string | null) ?? null,
   }));
 
+  // Tilaus (RAS-1170): site_plans luetaan palvelimella; puuttuva rivi = luonnos.
+  const { data: planRow, error: planError } = await createAdminClient()
+    .from("site_plans")
+    .select(
+      "tier, billing_status, stripe_customer_id, current_period_end, past_due_since, billing_interval, cancel_at, has_discount",
+    )
+    .eq("site_id", id)
+    .maybeSingle();
+  // Lukuvirhettä ei näytetä luonnoksena: maksava asiakas voisi ostaa toisen tilauksen.
+  if (planError) throw planError;
+  const plan = sitePlanSummary(planRow as SitePlanRow | null, orgMember.role);
 
   return (
     <SettingsClient
+      plan={plan}
       siteId={createSiteId(id)}
       subdomain={site.subdomain}
       rootDomain={rootDomain}

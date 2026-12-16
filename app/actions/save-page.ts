@@ -7,6 +7,8 @@ import type { SiteId } from '@/src/lib/types';
 import type { TemplateConfig } from '@/src/lib/templates';
 import { getActiveOrgMember } from '@/src/lib/active-org';
 import { pageHasUnpublishedChanges } from '@/src/lib/draft-publish';
+import { checkPagePublish } from '@/src/lib/site-plan-server';
+import { publishBlockError, type PublishErrorResult } from './utils/publish-gate';
 
 type PageContent = TemplateConfig | Record<string, unknown>;
 
@@ -14,6 +16,7 @@ type OwnedPage =
   | {
       ok: true;
       supabase: SupabaseClient;
+      orgId: string;
       page: { id: string; published: boolean | null; content: unknown } | null;
     }
   | { ok: false; error: string };
@@ -49,7 +52,7 @@ async function loadOwnedPage(siteId: SiteId, pageSlug: string): Promise<OwnedPag
     return { ok: false, error: 'Sivun tarkistus epäonnistui.' };
   }
 
-  return { ok: true, supabase, page };
+  return { ok: true, supabase, orgId: orgMember.org_id, page };
 }
 
 async function insertPage(
@@ -121,10 +124,17 @@ export async function publishPage(
   siteId: SiteId,
   content: PageContent,
   pageSlug: string = 'home',
-): Promise<{ error?: string } | void> {
+): Promise<PublishErrorResult | void> {
   const loaded = await loadOwnedPage(siteId, pageSlug);
   if (!loaded.ok) return { error: loaded.error };
-  const { supabase, page } = loaded;
+  const { supabase, orgId, page } = loaded;
+
+  // Maksumuuri vain kun sivu siirtyy julkaistuksi: jo julkaistun sivun
+  // muutokset saa aina viedä liveksi (RAS-1169).
+  if (!page?.published) {
+    const check = await checkPagePublish({ siteId, orgId, pageSlug });
+    if (!check.ok) return publishBlockError(check.code);
+  }
 
   if (!page) {
     const error = await insertPage(supabase, siteId, pageSlug, content, true);

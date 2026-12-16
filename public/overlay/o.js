@@ -220,11 +220,21 @@
       (maxAge ? "; max-age=" + maxAge : "");
   }
 
+  function hasConsent() {
+    try {
+      return localStorage.getItem("rp_consent") === "granted";
+    } catch {
+      return false;
+    }
+  }
+
   function runApplied(variantId) {
     var changes = parseJson(script.getAttribute("data-rp-changes"), []);
     var shouldTrack = !script.hasAttribute("data-rp-notrack");
     var vid = script.getAttribute("data-rp-vid") || "";
-    if (shouldTrack && vid) {
+    // Kävijätunniste tallennetaan vasta suostumuksella (ks. src/lib/consent.ts).
+    // Tilastot toimivat ilman sitäkin, mutta tunniste on silloin sivukohtainen.
+    function persist() {
       setCookie(VISITOR_KEY, vid, 60 * 60 * 24 * 365);
       try {
         localStorage.setItem(VISITOR_KEY, vid);
@@ -233,6 +243,13 @@
       }
       var params = script.getAttribute("data-rp-params");
       if (params && params !== "{}") setCookie(STORAGE_KEY, params);
+    }
+    if (shouldTrack && vid) {
+      if (hasConsent()) persist();
+      else
+        window.addEventListener("rp:consent", function () {
+          if (hasConsent()) persist();
+        });
     }
     whenReady(function () {
       if (changes.length) {
