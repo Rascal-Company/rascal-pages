@@ -167,7 +167,7 @@ const FAQ = [
   },
   {
     q: "Milloin Rascal Pages avataan?",
-    a: "Avaamme Rascal Pagesin pian. Jonoon liittyneet pääsevät mukaan ensimmäisinä ja saavat ensimmäisen vuoden 40 % alennuksella.",
+    a: "Avaamme Rascal Pagesin pian. Jonoon liittyneet pääsevät mukaan ensimmäisinä.",
     pricingLink: false,
   },
 ];
@@ -296,7 +296,7 @@ export default async function Home() {
               <WaitlistForm />
             </div>
             <p className="mt-5 text-sm text-[color:var(--ink-muted)]">
-              Tulossa pian. Jonoon liittyneet saavat ensimmäisen vuoden −40 %.
+              Tulossa pian. Jonoon liittyneet pääsevät mukaan ensimmäisinä.
               {showCount && ` Jonossa jo ${waitlistCount} ilmoittautunutta.`}
             </p>
           </div>
@@ -450,7 +450,7 @@ export default async function Home() {
             <h2 className={`${styles.h2} max-w-[16em]`}>Pääse ensimmäisten joukkoon.</h2>
             <p className={`${styles.lead} mt-5`}>
               Avaamme Rascal Pagesin pian. Jonoon liittyneet pääsevät mukaan
-              ensimmäisinä ja saavat ensimmäisen vuoden −40 %.
+              ensimmäisinä.
             </p>
             <div className="mt-9">
               <WaitlistForm tone="dark" />
